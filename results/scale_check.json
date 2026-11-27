@@ -1,0 +1,100 @@
+{
+  "num_runs_per_cell": 1000,
+  "bursts": [
+    1,
+    5,
+    10
+  ],
+  "elapsed_sec": 6.13,
+  "total_hit_max_steps": 0,
+  "cases": {
+    "n100_plain": {
+      "label": "Обычный массив из 100 (без преград)",
+      "n": 100,
+      "walls": [],
+      "by_burst": {
+        "1": {
+          "dg_avg": 0.378,
+          "dg_median": 0.377,
+          "dg_std": 0.03,
+          "swaps_avg": 2474.0,
+          "hit_max_steps": 0
+        },
+        "5": {
+          "dg_avg": 0.274,
+          "dg_median": 0.274,
+          "dg_std": 0.02,
+          "swaps_avg": 2473.0,
+          "hit_max_steps": 0
+        },
+        "10": {
+          "dg_avg": 0.218,
+          "dg_median": 0.217,
+          "dg_std": 0.017,
+          "swaps_avg": 2474.0,
+          "hit_max_steps": 0
+        }
+      }
+    },
+    "n403_3walls": {
+      "label": "Массив 403, 3 приклеенных (4 куска по 100)",
+      "n": 403,
+      "walls": [
+        100,
+        201,
+        302
+      ],
+      "by_burst": {
+        "1": {
+          "dg_avg": 0.444,
+          "dg_median": 0.444,
+          "dg_std": 0.017,
+          "swaps_avg": 9906.0,
+          "hit_max_steps": 0
+        },
+        "5": {
+          "dg_avg": 0.295,
+          "dg_median": 0.294,
+          "dg_std": 0.01,
+          "swaps_avg": 9907.0,
+          "hit_max_steps": 0
+        },
+        "10": {
+          "dg_avg": 0.226,
+          "dg_median": 0.226,
+          "dg_std": 0.009,
+          "swaps_avg": 9901.0,
+          "hit_max_steps": 0
+        }
+      }
+    },
+    "n403_plain": {
+      "label": "Обычный массив из 403 (без преград)",
+      "n": 403,
+      "walls": [],
+      "by_burst": {
+        "1": {
+          "dg_avg": 0.377,
+          "dg_median": 0.377,
+          "dg_std": 0.008,
+          "swaps_avg": 40580.0,
+          "hit_max_steps": 0
+        },
+        "5": {
+          "dg_avg": 0.233,
+          "dg_median": 0.233,
+          "dg_std": 0.005,
+          "swaps_avg": 40502.0,
+          "hit_max_steps": 0
+        },
+        "10": {
+          "dg_avg": 0.165,
+          "dg_median": 0.164,
+          "dg_std": 0.004,
+          "swaps_avg": 40489.0,
+          "hit_max_steps": 0
+        }
+      }
+    }
+  }
+}

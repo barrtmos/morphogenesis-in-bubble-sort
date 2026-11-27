@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Проверка работы М. Левина на сортировке пузырьком</title>
+  <script src="/plotly.min.js"></script>
+  <style>
+    :root {
+      --bg: #22252a;
+      --card: #2c3037;
+      --surface: #25282e;
+      --control: #363b44;
+      --border: #424854;
+      --text: #e4e8ef;
+      --muted: #9da6b5;
+      --accent: #3b82f6;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--control);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn:hover { background: #404652; }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 14px auto 36px;
+      padding: 0 16px;
+    }
+    .hidden { display: none !important; }
+
+    .claim-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 16px;
+      margin-bottom: 10px;
+      font-size: 14.5px;
+    }
+    .claim-banner b { color: #93c5fd; }
+
+    .mode-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill:hover { background: var(--control); }
+    .pill.active {
+      background: #334155;
+      border-color: #60a5fa;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px #60a5fa;
+    }
+
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+    }
+    canvas.queue-canvas {
+      width: 100%;
+      height: 215px;
+      display: block;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .live-caption {
+      margin-top: 9px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      min-height: 38px;
+    }
+    .live-caption.phase-dip {
+      background: #422629;
+      border-color: #ef4444;
+      color: #fecaca;
+      font-weight: 600;
+    }
+    .live-caption.phase-boost {
+      background: #23384e;
+      border-color: #38bdf8;
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--control);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #434956; }
+    .btn.play {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      min-width: 118px;
+    }
+    .btn.play:hover { background: #2563eb; }
+    .btn.episode-btn {
+      background: #3d2c1e;
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    .btn.episode-btn:hover { background: #4d3724; }
+
+    .slider-box {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 4px;
+    }
+    input[type="range"] {
+      flex: 1;
+      cursor: pointer;
+      accent-color: #60a5fa;
+    }
+    .step-num {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+      min-width: 92px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 720px) {
+      .verdict-grid { grid-template-columns: 1fr; }
+    }
+    .verdict-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    .verdict-title {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .verdict-big {
+      font-size: 24px;
+      font-weight: 800;
+      margin: 3px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .verdict-explain {
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    #mainChart, #s6Chart {
+      width: 100%;
+      height: 250px;
+    }
+
+    table.stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.stats-table th, table.stats-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    table.stats-table th:first-child, table.stats-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+    }
+    table.stats-table th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .article-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .article-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 26px;
+      margin-bottom: 14px;
+      line-height: 1.62;
+      font-size: 15px;
+    }
+    .article-card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      color: #93c5fd;
+    }
+    .article-card h3 {
+      margin: 16px 0 8px;
+      font-size: 15.5px;
+      color: #fde68a;
+    }
+    .article-card p {
+      margin: 0 0 10px;
+    }
+    .article-card ul {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+    .article-card li {
+      margin-bottom: 7px;
+    }
+    .num-hl {
+      font-weight: 700;
+      color: #f8fafc;
+      background: #363b44;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .summary-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .summary-split { grid-template-columns: 1fr; }
+    }
+    .split-math {
+      background: #233042;
+      border: 1px solid #385170;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .split-emerg {
+      background: #22352b;
+      border: 1px solid #2e5940;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .test-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .test-row.passed { border-left: 4px solid var(--green); }
+    .test-row.failed { border-left: 4px solid var(--red); }
+    .status-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-pill.ok { background: #1e422e; color: #86efac; }
+    .status-pill.err { background: #5c2427; color: #fca5a5; }
+    .status-pill.wait { background: #3b424f; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Проверка работы М. Левина: сортировка пузырьком</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="t1">Тезис 1: Поломки</button>
+    <button class="tab-btn" data-tab="t2">Тезис 2: Откат → буст</button>
+    <button class="tab-btn" data-tab="stats">Серия 1000 прогонов</button>
+    <button class="tab-btn" data-tab="report">Итоговый разбор</button>
+    <button class="tab-btn" data-tab="tests">Автотесты</button>
+  </div>
+</header>
+
+<main>
+  <!-- ======= ЕДИНЫЙ ВИЗУАЛЬНЫЙ ЭКРАН ДЛЯ ТЕЗИСА 1 И ТЕЗИСА 2 (12 ЧЕЛОВЕК) ======= -->
+  <section id="visualWorkspace">
+    <div id="claimBanner" class="claim-banner"></div>
+
+    <div class="mode-row">
+      <div class="pill-group" id="modePills">
+        <button class="pill" data-mode="healthy">Без поломок</button>
+        <button class="pill" data-mode="sleep1">1 уснул (толкаемый)</button>
+        <button class="pill" data-mode="sleep2">2 уснули (толкаемые)</button>
+        <button class="pill active" data-mode="wall1">1 приклеен (стена)</button>
+        <button class="pill" data-mode="wall2">2 приклеены (стены)</button>
+      </div>
+      <button class="btn" id="btnReroll">🎲 Другая очередь</button>
+    </div>
+
+    <div class="stage-card">
+      <canvas id="queueCanvas" class="queue-canvas"></canvas>
+      <div id="liveCaption" class="live-caption"></div>
+
+      <div class="controls-bar">
+        <button class="btn" id="btnFirst">⏮ Сначала</button>
+        <button class="btn" id="btnPrev">◀ Шаг</button>
+        <button class="btn play" id="btnPlay">▶ Запустить</button>
+        <button class="btn" id="btnNext">Шаг ▶</button>
+        <button class="btn" id="btnLast">⏭ К итогу</button>
+        <button class="btn episode-btn hidden" id="btnPlayEpisode">⚡ Проиграть «откат → буст»</button>
+
+        <div class="slider-box">
+          <input type="range" id="stepSlider" min="0" max="0" value="0" />
+          <span class="step-num" id="stepNum">0 / 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict-grid">
+      <div class="verdict-box">
+        <div class="verdict-title" id="leftTitle"></div>
+        <div class="verdict-big" id="leftBig" style="color:#60a5fa;">—</div>
+        <div class="verdict-explain" id="leftExplain"></div>
+      </div>
+
+      <div class="verdict-box">
+        <div class="verdict-title" id="rightTitle"></div>
+        <div class="verdict-big" id="rightBig">—</div>
+        <div class="verdict-explain" id="rightExplain"></div>
+      </div>
+    </div>
+
+    <div class="stage-card">
+      <div id="chartHeading" style="font-size:13.5px; font-weight:700; margin-bottom:4px;"></div>
+      <div id="mainChart"></div>
+    </div>
+  </section>
+
+  <!-- ======= ВКЛАДКА 3: СЕРИЯ 1000 ПРОГОНОВ (МАСШТАБ СТАТЬИ N=100) ======= -->
+  <section id="statsWorkspace" class="hidden">
+    <div class="claim-banner" id="s6MetaBanner">
+      Загрузка результатов массовой серии...
+    </div>
+
+    <div class="stage-card">
+      <div class="mode-row" style="margin-bottom:6px;">
+        <div class="pill-group" id="s6ViewPills">
+          <button class="pill active" data-view="immovable">Тезис 1: Приклеенные (стены)</button>
+          <button class="pill" data-view="movable">Тезис 1: Уснувшие (толкаемые)</button>
+          <button class="pill" data-view="dg">Тезис 2: Коэффициент «откат → буст»</button>
+        </div>
+      </div>
+      <div id="s6Caption" style="font-size:13.5px; color:var(--muted); margin-bottom:6px;"></div>
+      <div id="s6Chart"></div>
+    </div>
+
+    <div class="stage-card">
+      <div style="font-size:14.5px; font-weight:700; margin-bottom:4px;">
+        Сводная таблица (очередь 100 человек, среднее за 1 000 запусков на режим)
+      </div>
+      <table class="stats-table" id="s6Table">
+        <thead>
+          <tr>
+            <th>Режим</th>
+            <th>По соседям (статья)</th>
+            <th>На своих местах</th>
+            <th>100% сборка</th>
+            <th>Коэффициент DG</th>
+            <th>Связок откат→буст</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ======= ВКЛАДКА 4: ЧИСТОВОЙ ИТОГОВЫЙ РАЗБОР ПРОСТЫМ ЯЗЫКОМ ======= -->
+  <section id="reportWorkspace" class="hidden">
+    <div class="article-wrap">
+      <div class="article-card">
+        <h2>1. Вводная на пальцах: что сделали авторы</h2>
+        <p>
+          Представим очередь из <b>100 детей</b>, которым нужно выстроиться по росту слева направо — от самого низкого (1) к самому высокому (100).
+        </p>
+        <p>
+          В обычной программе над очередью стоит внешний «учитель» (цикл слева направо), который сам идёт вдоль строя и переставляет пары соседей. Авторы работы (<i>T. Zhang, A. Goldstein, M. Levin, arXiv:2401.05375</i>) убрали внешнего «учителя»: каждый участник действует сам — случайно смотрит на соседа слева или справа на 1 шаг и меняется с ним, если они стоят не по росту («клеточный пузырёк»).
+        </p>
+        <p>Затем от 1 до 3 участников в очереди «ломают» и формулируют два главных наблюдения:</p>
+        <ul>
+          <li><b>Устойчивость к поломкам («обход препятствий»):</b> очередь без каких-либо специальных правил обхода продолжает выстраиваться по росту даже со сломанными участниками — и справляется лучше обычного алгоритма.</li>
+          <li><b>«Отложенное вознаграждение» (откат → буст):</b> по ходу сортировки соседский показатель порядка иногда временно падает («откат»), а следом делает более сильный рывок вверх («буст»). При добавлении неподвижных преград (от 0 до 3 штук) средний коэффициент этого эффекта в статье растёт с <span class="num-hl">0.24</span> до <span class="num-hl">0.37</span> — что трактуется как умение системы временно отступить ради обхода препятствия.</li>
+        </ul>
+      </div>
+
+      <div class="article-card">
+        <h2>2. Недоговорки в паре «статья — код» по первому тезису (поломки)</h2>
+        <p>
+          Под одним словом «замороженная клетка» в работе живут две совершенно разные по физике поломки (в коде авторов они переключались комментированием одной строчки внутри <code>swap</code>). Проверка на серии из 1 000 очередей по 100 человек на каждый режим показывает контраст:
+        </p>
+
+        <h3>А) Участник «уснул» (сам шаг не начинает, но соседи двигать могут)</h3>
+        <ul>
+          <li>
+            При 1 уснувшем клеточный пузырёк действительно собирает сотню идеально в <span class="num-hl">100.0%</span> запусков, а обычный школьный — лишь в <span class="num-hl">5.8%</span> (на своих местах в среднем 53.5% людей). Причина проста: школьный цикл идёт только слева направо (толкает в одну сторону), а в клеточном живые соседи толкают спящего <b>с обеих сторон</b> и передают его руками до законного места.
+          </li>
+          <li>
+            <b>Что остаётся за кадром при 2 и 3 уснувших:</b> если двое спящих случайно встречаются вплотную друг к другу не по росту (высокий слева, низкий справа), они взаимно клинят друг друга — сами шаг начать не могут, а живым соседям по краям трогать их нет повода. При 2 спящих такой клин мешает полной сборке в <span class="num-hl">50.4%</span> очередей, при 3 спящих — уже в <span class="num-hl">82.8%</span> очередей (полный порядок только в <span class="num-hl">17.2%</span>).
+          </li>
+        </ul>
+
+        <h3>Б) Участник «приклеен к полу» (сдвинуть не может никто)</h3>
+        <ul>
+          <li>
+            Слова «сортировка вокруг препятствия» звучат так, будто участники обтекают приклеенного, как вода камень. Но в пузырьке шаг равен строго 1 — перепрыгивать через соседа никто не умеет. Приклеенный стоит глухой стеной и делит очередь на изолированные отсеки: все низкие справа от стены и высокие слева заперты на чужой стороне навсегда. При 1 стене на своих законных местах в общей сотне оказываются всего <span class="num-hl">6.6%</span> людей (при 2 стенах — <span class="num-hl">2.7%</span>, при 3 стенах — <span class="num-hl">1.9%</span>), причём клеточный и школьный пузырёк дают абсолютно одинаковый итог.
+          </li>
+          <li>
+            <b>Откуда в статье «почти полный порядок»:</b> линейка авторов («ошибка монотонности») проверяет только стоящих вплотную соседей. Когда левый отсек отсортировался сам в себе и правый — сам в себе, сбой между соседями остаётся только в 1–2 точках у самой стены. Поэтому линейка показывает <span class="num-hl">98.1%</span> порядка при 1 стене (ошибка 1.89, в статье ~1.91) и <span class="num-hl">94.6%</span> при 3 стенах (ошибка 5.35, в статье ~5.37) — она измеряет гладкость внутри отсеков, но не замечает разрыва между ними.
+          </li>
+        </ul>
+      </div>
+
+      <div class="article-card">
+        <h2>3. Что стоит за коэффициентами 0.24 → 0.37 («откат и буст»)</h2>
+        <p>
+          Авторы вовсе не имели в виду глупость, будто алгоритм делает «неправильные ходы назад». Речь идёт о поведении соседской оценки порядка по ходу обычных правильных обменов:
+        </p>
+        <ul>
+          <li>
+            <b>Механика волны «откат → буст»:</b> когда в четвёрке <code>[3, 4, 1, 2]</code> меняются <code>4</code> и <code>1</code> → <code>[3, 1, 4, 2]</code>, оба подходят ближе к своим местам, но один крупный перепад временно дробится на две соседские ступеньки вниз (<code>3→1</code> и <code>4→2</code>) — соседская ошибка подрастает («откат»). Следом <code>1</code> и <code>4</code> встают по краям, ступеньки схлопываются, и кривая уходит вверх выше прежнего («буст»). Отношение чистого выигрыша к глубине спада <code>(буст − откат) / откат</code> и даёт коэффициент <b>DG</b>.
+          </li>
+          <li>
+            <b>Почему у авторов 0.24 → 0.37, а у одиночного случайного шага 0.38 → 0.50:</b> в многопоточном Python-коде авторов один поток удерживает блокировку интерпретатора (GIL) по несколько миллисекунд и проталкивает одну клетку сразу пачкой шагов подряд — это режим ровно посередине между гладким школьным проходом (<span class="num-hl">0.08 → 0.22</span>) и выбором новой случайной клетки на каждом шаге (<span class="num-hl">0.38 → 0.50</span>). При этом <b>сам прирост на +0.12..+0.14 от 0 до 3 стен</b> одинаков везде!
+          </li>
+          <li>
+            <b>Что показывает проверка причины роста (ключевой факт и открытый вопрос):</b>
+            в режиме <i>уснувших</i> клеток — то есть там, где поломку реально обходят! — коэффициент не растёт вовсе (<span class="num-hl">0.38 → 0.37 → 0.38 → 0.38</span>).
+            А растёт он (<span class="num-hl">0.24 → 0.37</span> у авторов, <span class="num-hl">0.38 → 0.50</span> у нас и даже <span class="num-hl">0.08 → 0.22</span> у обычного школьного цикла) <b>только на глухих стенах</b>, сквозь которые никто не проходит, а очередь просто делится на изолированные секции.
+            Поначалу напрашивалась версия, что дело в простом укорочении кусков (три стены режут сотню на четыре коротких отрезка по ~25 человек). Но прямая контрольная проверка (по 1 000 прогонов: обычная сотня без преград против массива на 403 элемента с тремя стенами, то есть четырёх полноценных кусков по 100 человек) эту версию не подтверждает: суммарный коэффициент по всему разрезанному массиву всё равно выше, чем у целой сотни (<span class="num-hl">0.444</span> против <span class="num-hl">0.378</span> при одиночном шаге, <span class="num-hl">0.295</span> против <span class="num-hl">0.274</span> при пачке по 5 шагов и <span class="num-hl">0.226</span> против <span class="num-hl">0.218</span> при пачке по 10 шагов, тогда как целые массивы на 100 и 403 без стен дают одинаковые <span class="num-hl">~0.378</span>). Само разделение ряда глухими перегородками действительно поднимает этот общий показатель, но точная математическая причина такого сдвига пока не выяснена.
+          </li>
+        </ul>
+      </div>
+
+      <div class="article-card">
+        <h2>4. Технические шероховатости в репозитории авторов</h2>
+        <ul>
+          <li>Отсутствует фиксация случайности (<code>seed</code>), а остановка завязана на живые секундные паузы <code>time.sleep(1)</code> в потоках ОС — прогоны неповторимы.</li>
+          <li>Позиции поломок выбираются через <code>random.randint</code> без проверки уникальности (при 3 поломках на сотне в ~3% запусков индексы совпадают).</li>
+          <li>Проверка конца сортировки игнорирует замороженных соседей: из-за этого в режиме кода авторов даже при 1 толкаемой клетке полная сборка обрывается раньше времени в <span class="num-hl">26.2%</span> запусков (<span class="num-hl">73.8%</span> вместо 100%).</li>
+          <li>Когда на суммарном расстоянии до своих мест (Спирмен) откатов оказалось ровно 0, в скрипте <code>delay_gratification_analysis_spearsman.py</code> формулу заменили на подсчёт ровных полочек без смены заголовка <i>Delayed Gratification</i>, а в основной формуле нырков пропустили деление на <code>n</code> при выходе в конце списка.</li>
+        </ul>
+      </div>
+
+      <div class="article-card">
+        <h2>5. Главный вывод на примере приклеенных клеток и буста 0.24 → 0.37: всё зависит от точки зрения</h2>
+        <p>
+          Важная деталь: сам Майкл Левин начинал карьеру как программист, а уже потом ушёл в биологию развития. Он отлично знает устройство сортировки изнутри и взял пузырёк намеренно — как предельно прозрачный полигон. Если смотреть строго на один и тот же режим — <b>приклеенные преграды и рост коэффициента 0.24 → 0.37</b>, — на нём сталкиваются два взгляда:
+        </p>
+        <div class="summary-split">
+          <div class="split-math">
+            <div style="font-weight:700; color:#93c5fd; margin-bottom:6px;">МАТЕМАТИЧЕСКАЯ ЗАКОНОМЕРНОСТЬ (ВЗГЛЯД СНИЗУ ВВЕРХ)</div>
+            Приклеенные клетки просто разделили очередь на изолированные отсеки. Никто стену не перепрыгнул, глобальный список разрушен (на своих исходных местах 2–7% чисел). Волны «откат → буст» идут на соседской линейке даже без поломок, а прирост коэффициента с 0.24 до 0.37 (пусть точная формульная механика этого сдвига на разделённом ряде пока остаётся открытой) возникает именно на глухих перегородках — включая обычный школьный пузырёк (0.08 → 0.22), — тогда как на реально обходимых спящих клетках индекс стоит на месте (0.38 → 0.38). С этой позиции перед нами статистический эффект выбранной формулы на разделённом массиве, которому не нужны ярлыки про «отложенное вознаграждение».
+          </div>
+          <div class="split-emerg">
+            <div style="font-weight:700; color:#86efac; margin-bottom:6px;">ЭМЕРДЖЕНТНОСТЬ (ПОЗИЦИЯ ЛЕВИНА: ВЗГЛЯД СВЕРХУ ВНИЗ)</div>
+            Любая самоорганизующаяся система на нижнем уровне тоже подчиняется слепой механике и строгой математике — отдельные элементы ничего «не планируют». Левина интересовало другое: как ведёт себя децентрализованный массив самостоятельных чисел без центрального командира, если часть элементов сломалась и намертво застыла («ненадёжное железо»). Без единой строчки кода про поломки алгоритм не падает и не виснет, сам выравнивает соседние переходы внутри доступных участков на 95–98%, а на общей соседской кривой временные просадки сменяются более сильными отыгрышами (0.24 → 0.37). Когда устойчивое макросвойство бесплатно вырастает из простейших местных правил — это и называют эмерджентностью.
+          </div>
+        </div>
+        <p style="margin-top:12px; margin-bottom:0;">
+          <b>Итог:</b> первый взгляд разбирает <i>статистическую механику самой метрики на разделённом массиве</i>, а взгляд с позиций эмерджентности показывает, <i>какую устойчивость к сломанным элементам местные правила дают системе без командира</i>. Путаница возникает лишь тогда, когда в пересказах опускают устройство кода и линейки — и сортировка изолированных участков начинает звучать как буквальный «обход неподвижной преграды».
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= ВКЛАДКА 5: АВТОТЕСТЫ КОДА ======= -->
+  <section id="testsWorkspace" class="hidden">
+    <div class="stage-card">
+      <div class="mode-row" style="margin-bottom:6px;">
+        <div>
+          <div style="font-size:15px; font-weight:700;">Автоматические проверки расчётного движка</div>
+          <div id="testsSummary" style="font-size:13px; color:var(--muted); margin-top:2px;"></div>
+        </div>
+        <button class="btn play" id="btnRunTests">▶ Проверить код</button>
+      </div>
+      <div id="testsContainer"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  let modes = {};
+  let s6Data = null;
+  let s6View = "immovable";
+  let activeTab = "t1";
+  let activeMode = "wall1";
+  let stepIdx = 0;
+  let playTimer = null;
+  let stopAtStep = null;
+  let animState = null;
+  let currentEpisodeCursor = -1;
+
+  function stopPlay() {
+    if (playTimer) {
+      clearInterval(playTimer);
+      playTimer = null;
+    }
+    stopAtStep = null;
+    document.getElementById("btnPlay").textContent = "▶ Запустить";
+  }
+
+  function heightColor(val, n) {
+    const t = n > 1 ? (val - 1) / (n - 1) : 0.5;
+    const light = Math.round(70 - t * 26);
+    return `hsl(210, 72%, ${light}%)`;
+  }
+
+  function drawQueue(run) {
+    const canvas = document.getElementById("queueCanvas");
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(300, rect.width);
+    const H = Math.max(175, rect.height);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const n = run.n;
+    const cur = run.steps[stepIdx];
+    const padX = 32;
+    const floorY = H - 32;
+    const maxBarH = floorY - 36;
+    const slotW = (W - padX * 2) / n;
+    const barW = Math.min(60, Math.max(16, slotW * 0.7));
+
+    ctx.strokeStyle = "#4b5260";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padX - 10, floorY);
+    ctx.lineTo(W - padX + 10, floorY);
+    ctx.stroke();
+
+    ctx.fillStyle = "#7c8698";
+    ctx.font = "11px system-ui, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("← сюда низкие (1)", padX - 6, floorY + 19);
+    ctx.textAlign = "right";
+    ctx.fillText("сюда высокие (" + n + ") →", W - padX + 6, floorY + 19);
+
+    const items = [];
+    for (let i = 0; i < n; i++) {
+      items.push({
+        slot: i,
+        xCenter: padX + slotW * (i + 0.5),
+        val: cur.values[i],
+        state: cur.states[i],
+        moving: false,
+        hitWall: false,
+      });
+    }
+
+    if (animState && animState.progress < 1) {
+      const p = animState.progress;
+      const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      if (animState.type === "swap") {
+        const [i, j] = animState.pair;
+        const xL = padX + slotW * (i + 0.5);
+        const xR = padX + slotW * (j + 0.5);
+        items[i].xCenter = xR + (xL - xR) * ease;
+        items[j].xCenter = xL + (xR - xL) * ease;
+        items[i].moving = true;
+        items[j].moving = true;
+      } else if (animState.type === "blocked") {
+        const [actorIdx, wallIdx] = animState.pair;
+        const xA = padX + slotW * (actorIdx + 0.5);
+        const xW = padX + slotW * (wallIdx + 0.5);
+        const bump = Math.sin(Math.PI * p) * 0.42;
+        items[actorIdx].xCenter = xA + (xW - xA) * bump;
+        items[actorIdx].moving = true;
+        items[wallIdx].hitWall = true;
+      }
+    }
+
+    const drawOrder = items.slice().sort((a, b) => Number(a.moving) - Number(b.moving));
+    const isFinalStep = stepIdx === run.steps.length - 1;
+
+    for (const it of drawOrder) {
+      const barH = (it.val / n) * maxBarH;
+      const x = it.xCenter - barW / 2;
+      const y = floorY - barH;
+
+      let fill = heightColor(it.val, n);
+      if (it.state === 2) fill = "#dc2626";
+      else if (it.state === 1) fill = "#d97706";
+
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]);
+      ctx.fill();
+
+      if (activeTab === "t1" && isFinalStep && it.val !== it.slot + 1 && it.state !== 2) {
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.88)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.roundRect(x - 1, y - 1, barW + 2, barH + 1, [6, 6, 0, 0]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (it.state === 2) {
+        ctx.fillStyle = it.hitWall ? "#fef08a" : "#fca5a5";
+        ctx.fillRect(x - 4, floorY - 5, barW + 8, 6);
+      }
+
+      if (it.moving || it.hitWall) {
+        ctx.strokeStyle = it.hitWall ? "#fca5a5" : "#f8fafc";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(x - 1, y - 1, barW + 2, barH + 1, [6, 6, 0, 0]);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "bold 14px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(it.val), it.xCenter, y - 7);
+
+      if (it.state === 2) {
+        ctx.fillStyle = "#fee2e2";
+        ctx.font = "bold 10px system-ui, sans-serif";
+        ctx.fillText("СТЕНА", it.xCenter, floorY - 9);
+      } else if (it.state === 1) {
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "bold 10px system-ui, sans-serif";
+        ctx.fillText("СПИТ", it.xCenter, floorY - 9);
+      }
+    }
+  }
+
+  function renderChart(run, fullRedraw = false) {
+    if (typeof Plotly === "undefined") return;
+    const steps = run.steps;
+    const x = steps.map((s) => s.step);
+    const yReal = steps.map((s) => s.real_order_pct);
+    const yLevin = steps.map((s) => s.levin_order_pct);
+
+    const shapes = [];
+    const annotations = [];
+
+    if (activeTab === "t2") {
+      for (const ep of run.episodes) {
+        shapes.push({
+          type: "rect", xref: "x", yref: "paper",
+          x0: ep.start, x1: ep.bottom, y0: 0, y1: 1,
+          fillcolor: "rgba(239, 68, 68, 0.20)", line: { width: 0 },
+        });
+        shapes.push({
+          type: "rect", xref: "x", yref: "paper",
+          x0: ep.bottom, x1: ep.end, y0: 0, y1: 1,
+          fillcolor: "rgba(56, 189, 248, 0.16)", line: { width: 0 },
+        });
+        annotations.push({
+          x: (ep.start + ep.bottom) / 2, y: 0.08, xref: "x", yref: "paper",
+          text: "↓ откат", showarrow: false, font: { size: 11, color: "#fca5a5" },
+        });
+        annotations.push({
+          x: (ep.bottom + ep.end) / 2, y: 0.94, xref: "x", yref: "paper",
+          text: "↑ буст", showarrow: false, font: { size: 11, color: "#7dd3fc" },
+        });
+      }
+    }
+
+    shapes.push({
+      type: "line", xref: "x", yref: "paper",
+      x0: stepIdx, x1: stepIdx, y0: 0, y1: 1,
+      line: { color: "#f8fafc", width: 2 },
+    });
+
+    const traces = [
+      {
+        x, y: yReal,
+        name: "По всей очереди (доля распутанных пар)",
+        mode: "lines", line: { color: "#4ade80", width: 3 },
+        hovertemplate: "Шаг %{x}: по всей очереди = <b>%{y}%</b><extra></extra>",
+      },
+      {
+        x, y: yLevin,
+        name: "По ближайшим соседям (линейка статьи)",
+        mode: steps.length <= 35 ? "lines+markers" : "lines",
+        marker: { size: 5 }, line: { color: "#60a5fa", width: 2.6 },
+        hovertemplate: "Шаг %{x}: по соседям = <b>%{y}%</b><extra></extra>",
+      },
+    ];
+
+    const layout = {
+      margin: { l: 48, r: 18, t: 10, b: 34 },
+      font: { color: "#d8dee9" },
+      xaxis: { title: "Шаг сортировки", zeroline: false, gridcolor: "#363c46" },
+      yaxis: { title: "Порядок (%)", range: [0, 105], gridcolor: "#363c46" },
+      legend: { orientation: "h", y: 1.16, x: 0 },
+      shapes, annotations,
+      hovermode: "x unified",
+      hoverlabel: { bgcolor: "#1e2228", bordercolor: "#4b5563", font: { color: "#e4e8ef" } },
+      paper_bgcolor: "#2c3037",
+      plot_bgcolor: "#25282e",
+    };
+
+    const el = document.getElementById("mainChart");
+    if (fullRedraw || !el.data) {
+      Plotly.newPlot(el, traces, layout, { responsive: true, displayModeBar: false });
+      el.on("plotly_click", (ev) => {
+        if (ev && ev.points && ev.points.length > 0) {
+          stopPlay();
+          stepIdx = ev.points[0].x;
+          animState = null;
+          renderWorkspace(false);
+        }
+      });
+    } else {
+      Plotly.react(el, traces, layout, { responsive: true, displayModeBar: false });
+    }
+  }
+
+  function renderVerdicts(run) {
+    const lastIdx = run.steps.length - 1;
+    const s = run.steps[stepIdx];
+    const wrongCount = run.n - s.on_own_place;
+
+    const leftTitle = document.getElementById("leftTitle");
+    const leftBig = document.getElementById("leftBig");
+    const leftExplain = document.getElementById("leftExplain");
+
+    const rightTitle = document.getElementById("rightTitle");
+    const rightBig = document.getElementById("rightBig");
+    const rightExplain = document.getElementById("rightExplain");
+
+    if (activeTab === "t1") {
+      leftTitle.textContent = "Взгляд по ближайшим соседям (линейка статьи)";
+      leftBig.textContent = `${s.levin_order_pct}% порядка`;
+      leftExplain.textContent =
+        s.adj_errors === 0
+          ? "Между соседями 0 ступенек вниз — локально все стоят гладко."
+          : `Ступенек вниз между соседями: ${s.adj_errors} из ${run.n - 1}. Внутри доступных отсеков строй ровный.`;
+
+      rightTitle.textContent = "Взгляд по всей очереди целиком";
+      rightBig.textContent = `На своих местах: ${s.on_own_place} из ${run.n}`;
+      rightBig.style.color = wrongCount === 0 ? "#4ade80" : "#f87171";
+
+      if (wrongCount === 0) {
+        rightExplain.textContent =
+          activeMode === "healthy"
+            ? "Здоровая очередь полностью выстроилась без внешнего учителя."
+            : "Все на своих местах: живые соседи с двух сторон вытолкали спящего на его законное место.";
+      } else if (stepIdx === lastIdx && (activeMode === "wall1" || activeMode === "wall2")) {
+        rightExplain.textContent =
+          `Перепрыгнуть стену пузырёк не может: ${wrongCount} из ${run.n} человек остались в чужом отсеке (обведены пунктиром), а каждый отсек честно отсортировался внутри себя.`;
+      } else if (stepIdx === lastIdx && activeMode === "sleep2") {
+        rightExplain.textContent =
+          `Двое спящих встретились вплотную не по росту и заклинили друг друга (${wrongCount} чел. остались не на своих местах).`;
+      } else {
+        rightExplain.textContent =
+          `Пока не на своих местах: ${wrongCount} чел. (осталось распутать пар: ${s.inversions}).`;
+      }
+    } else {
+      const epCount = run.episodes.length;
+      leftTitle.textContent = "Поведение соседской оценки (откат → буст)";
+      leftBig.textContent = `Коэффициент DG: ${run.wandering_index} (связок: ${epCount})`;
+      leftExplain.textContent =
+        "Когда крупный перепад между числами временно дробится на два мелких, соседский показатель проседает («откат»), а затем отыгрывает выше прежнего («буст»). При разделении очереди глухими стенами этот суммарный коэффициент подрастает (тогда как на обходимых спящих клетках он не меняется).";
+
+      rightTitle.textContent = "Поведение глобального порядка всей очереди";
+      rightBig.textContent = `Распутано пар: ${s.real_order_pct}%`;
+      rightBig.style.color = "#4ade80";
+      rightExplain.textContent =
+        "С точки зрения всей очереди каждый обмен уменьшает число перепутанных пар ровно на 1 — и во время «отката», и во время «буста» участники приближаются к своим местам.";
+    }
+  }
+
+  function renderWorkspace(fullChartRedraw = false) {
+    const run = modes[activeMode];
+    if (!run) return;
+    const lastIdx = run.steps.length - 1;
+    stepIdx = Math.max(0, Math.min(lastIdx, stepIdx));
+    const s = run.steps[stepIdx];
+
+    const banner = document.getElementById("claimBanner");
+    const epBtn = document.getElementById("btnPlayEpisode");
+    const chartHead = document.getElementById("chartHeading");
+
+    if (activeTab === "t1") {
+      banner.innerHTML =
+        "<b>Тезис 1:</b> проверяем, что происходит со сломанными участниками — как работают «спящие» и «приклеенные» элементы на самом деле.";
+      epBtn.classList.add("hidden");
+      chartHead.textContent = "Путь к порядку от 0% до 100% (соседская оценка статьи и общий порядок всей очереди):";
+    } else {
+      banner.innerHTML =
+        "<b>Тезис 2:</b> проверяем волны «↓ откат → ↑ буст» на кривой соседского порядка и откуда берётся рост коэффициента (в статье 0.24 → 0.37 на стенах).";
+      epBtn.classList.remove("hidden");
+      chartHead.textContent =
+        "Путь к порядку от 0% до 100% (красная зона — «↓ откат», голубая следом — «↑ буст» на соседской оценке):";
+    }
+
+    document.getElementById("stepSlider").max = String(lastIdx);
+    document.getElementById("stepSlider").value = String(stepIdx);
+    document.getElementById("stepNum").textContent = `Шаг ${stepIdx} / ${lastIdx}`;
+
+    const cap = document.getElementById("liveCaption");
+    cap.textContent = s.note;
+    cap.className = "live-caption";
+    if (activeTab === "t2" && s.phase === "dip") cap.classList.add("phase-dip");
+    if (activeTab === "t2" && s.phase === "boost") cap.classList.add("phase-boost");
+
+    drawQueue(run);
+    renderVerdicts(run);
+    renderChart(run, fullChartRedraw);
+  }
+
+  function goToStepAnimated(newIdx) {
+    const run = modes[activeMode];
+    if (!run) return;
+    const prevIdx = stepIdx;
+    stepIdx = Math.max(0, Math.min(run.steps.length - 1, newIdx));
+    const target = run.steps[stepIdx];
+
+    if (stepIdx === prevIdx + 1 && (target.swap || target.blocked)) {
+      const type = target.swap ? "swap" : "blocked";
+      const pair = target.swap || target.blocked;
+      const t0 = performance.now();
+      const dur = 250;
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        animState = { type, pair, progress: p };
+        renderWorkspace(false);
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          animState = null;
+          renderWorkspace(false);
+        }
+      }
+      requestAnimationFrame(frame);
+    } else {
+      animState = null;
+      renderWorkspace(false);
+    }
+  }
+
+  async function loadAndRenderStats() {
+    if (!s6Data) {
+      const resp = await fetch("/api/stage6");
+      s6Data = await resp.json();
+    }
+    const meta = s6Data.meta;
+    document.getElementById("s6MetaBanner").innerHTML =
+      `<b>Серия масштаба статьи:</b> очередь из <b>${meta.n}</b> человек, по <b>${meta.runs_per_series}</b> независимых запусков на каждый режим (всего ${meta.total_runs} очередей за ${meta.elapsed_sec} с).`;
+
+    renderS6Chart();
+
+    const tbody = document.querySelector("#s6Table tbody");
+    tbody.innerHTML = "";
+    for (const row of s6Data.series_list) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${row.label}</td>
+        <td style="color:#60a5fa; font-weight:700;">${row.levin_order_pct_avg}%</td>
+        <td style="color:${row.on_own_place_pct_avg > 90 ? '#4ade80' : '#f87171'}; font-weight:700;">${row.on_own_place_pct_avg}%</td>
+        <td>${row.perfect_sort_pct}%</td>
+        <td style="color:#fde68a; font-weight:700;">${row.wandering_fixed_avg.toFixed(2)}</td>
+        <td>${row.episodes_avg}</td>
+      `;
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderS6Chart() {
+    if (!s6Data || typeof Plotly === "undefined") return;
+    const S = s6Data.series;
+    const cap = document.getElementById("s6Caption");
+
+    const baseLayout = {
+      margin: { l: 48, r: 18, t: 18, b: 36 },
+      font: { color: "#d8dee9" },
+      barmode: "group",
+      paper_bgcolor: "#2c3037",
+      plot_bgcolor: "#25282e",
+      legend: { orientation: "h", y: 1.15, x: 0 },
+      xaxis: { gridcolor: "#363c46" },
+    };
+
+    if (s6View === "immovable" || s6View === "movable") {
+      const keys = s6View === "immovable"
+        ? ["cell_healthy_0", "cell_immov_1", "cell_immov_2", "cell_immov_3"]
+        : ["cell_healthy_0", "cell_mov_1", "cell_mov_2", "cell_mov_3"];
+      const labels = s6View === "immovable"
+        ? ["0 поломок", "1 приклеен", "2 приклеены", "3 приклеены"]
+        : ["0 поломок", "1 уснул", "2 уснули", "3 уснули"];
+
+      cap.textContent = s6View === "immovable"
+        ? "На глухих стенах соседская оценка остаётся 95–98% (внутри отсеков порядок), но на своих местах в общей сотне оказываются лишь 2–7% участников:"
+        : "При 1 уснувшем соседи доносят его в 100% случаев, но при 2–3 уснувших растёт доля взаимных заклиниваний:";
+
+      const yLevin = keys.map((k) => S[k].levin_order_pct_avg);
+      const yPlace = keys.map((k) => S[k].on_own_place_pct_avg);
+
+      Plotly.react(
+        document.getElementById("s6Chart"),
+        [
+          {
+            x: labels, y: yLevin, type: "bar",
+            name: "По ближайшим соседям (статья)",
+            marker: { color: "#60a5fa" },
+            text: yLevin.map((v) => v + "%"), textposition: "outside",
+          },
+          {
+            x: labels, y: yPlace, type: "bar",
+            name: "Стоят на своих местах в общей сотне",
+            marker: { color: s6View === "immovable" ? "#ef4444" : "#4ade80" },
+            text: yPlace.map((v) => v + "%"), textposition: "outside",
+          },
+        ],
+        { ...baseLayout, yaxis: { range: [0, 112], title: "Процент (%)", gridcolor: "#363c46" } },
+        { responsive: true, displayModeBar: false }
+      );
+    } else {
+      cap.textContent =
+        "Коэффициент DG НЕ растёт там, где поломку реально обходят (уснувшие: 0.38 → 0.38), а растёт только при разделении очереди глухими стенами (0.38 → 0.50 у нас, 0.24 → 0.37 в потоках авторов; точная математическая причина этого прироста на разделённом массиве пока открыта):";
+
+      const xLabels = ["0 поломок", "1 поломка", "2 поломки", "3 поломки"];
+      const yWalls = ["cell_healthy_0", "cell_immov_1", "cell_immov_2", "cell_immov_3"].map((k) => S[k].wandering_fixed_avg);
+      const ySleep = ["cell_healthy_0", "cell_mov_1", "cell_mov_2", "cell_mov_3"].map((k) => S[k].wandering_fixed_avg);
+
+      Plotly.react(
+        document.getElementById("s6Chart"),
+        [
+          {
+            x: xLabels, y: yWalls, type: "bar",
+            name: "Приклеенные стены (очередь разделена перегородками)",
+            marker: { color: "#f59e0b" },
+            text: yWalls.map((v) => v.toFixed(2)), textposition: "outside",
+          },
+          {
+            x: xLabels, y: ySleep, type: "bar",
+            name: "Уснувшие толкаемые (единый ряд без разрывов)",
+            marker: { color: "#60a5fa" },
+            text: ySleep.map((v) => v.toFixed(2)), textposition: "outside",
+          },
+        ],
+        { ...baseLayout, yaxis: { range: [0, 0.62], title: "Коэффициент DG", gridcolor: "#363c46" } },
+        { responsive: true, displayModeBar: false }
+      );
+    }
+  }
+
+  document.querySelectorAll("#s6ViewPills .pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#s6ViewPills .pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      s6View = btn.dataset.view;
+      renderS6Chart();
+    });
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+
+      const vis = document.getElementById("visualWorkspace");
+      const st = document.getElementById("statsWorkspace");
+      const rep = document.getElementById("reportWorkspace");
+      const tst = document.getElementById("testsWorkspace");
+
+      vis.classList.add("hidden");
+      st.classList.add("hidden");
+      rep.classList.add("hidden");
+      tst.classList.add("hidden");
+
+      if (activeTab === "tests") {
+        tst.classList.remove("hidden");
+        loadTests();
+      } else if (activeTab === "stats") {
+        st.classList.remove("hidden");
+        loadAndRenderStats();
+      } else if (activeTab === "report") {
+        rep.classList.remove("hidden");
+      } else {
+        vis.classList.remove("hidden");
+        renderWorkspace(true);
+      }
+    });
+  });
+
+  document.querySelectorAll("#modePills .pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      document.querySelectorAll("#modePills .pill").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeMode = btn.dataset.mode;
+      stepIdx = 0;
+      currentEpisodeCursor = -1;
+      animState = null;
+      renderWorkspace(true);
+    });
+  });
+
+  document.getElementById("btnReroll").addEventListener("click", async () => {
+    stopPlay();
+    const resp = await fetch("/api/reroll", { method: "POST" });
+    const data = await resp.json();
+    modes = data.modes || {};
+    stepIdx = 0;
+    currentEpisodeCursor = -1;
+    animState = null;
+    renderWorkspace(true);
+  });
+
+  document.getElementById("btnFirst").addEventListener("click", () => { stopPlay(); goToStepAnimated(0); });
+  document.getElementById("btnPrev").addEventListener("click", () => { stopPlay(); goToStepAnimated(stepIdx - 1); });
+  document.getElementById("btnNext").addEventListener("click", () => { stopPlay(); goToStepAnimated(stepIdx + 1); });
+  document.getElementById("btnLast").addEventListener("click", () => {
+    stopPlay();
+    const run = modes[activeMode];
+    if (run) goToStepAnimated(run.steps.length - 1);
+  });
+  document.getElementById("stepSlider").addEventListener("input", (e) => {
+    stopPlay();
+    stepIdx = Number(e.target.value);
+    animState = null;
+    renderWorkspace(false);
+  });
+
+  document.getElementById("btnPlay").addEventListener("click", () => {
+    if (playTimer) { stopPlay(); return; }
+    const run = modes[activeMode];
+    if (!run) return;
+    if (stepIdx >= run.steps.length - 1) stepIdx = 0;
+    document.getElementById("btnPlay").textContent = "⏸ Пауза";
+    playTimer = setInterval(() => {
+      const limit = stopAtStep !== null ? stopAtStep : run.steps.length - 1;
+      if (stepIdx >= limit) { stopPlay(); return; }
+      goToStepAnimated(stepIdx + 1);
+    }, 350);
+  });
+
+  document.getElementById("btnPlayEpisode").addEventListener("click", () => {
+    stopPlay();
+    const run = modes[activeMode];
+    if (!run || !run.episodes.length) return;
+    currentEpisodeCursor = (currentEpisodeCursor + 1) % run.episodes.length;
+    const ep = run.episodes[currentEpisodeCursor];
+
+    stepIdx = ep.start;
+    animState = null;
+    renderWorkspace(false);
+
+    stopAtStep = ep.end;
+    document.getElementById("btnPlay").textContent = "⏸ Пауза";
+    playTimer = setInterval(() => {
+      if (stepIdx >= stopAtStep) { stopPlay(); return; }
+      goToStepAnimated(stepIdx + 1);
+    }, 450);
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (activeTab !== "t1" && activeTab !== "t2") return;
+    if (e.code === "Space") {
+      e.preventDefault();
+      document.getElementById("btnPlay").click();
+    } else if (e.code === "ArrowRight") {
+      e.preventDefault();
+      document.getElementById("btnNext").click();
+    } else if (e.code === "ArrowLeft") {
+      e.preventDefault();
+      document.getElementById("btnPrev").click();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (activeTab === "t1" || activeTab === "t2") renderWorkspace(false);
+    if (activeTab === "stats") renderS6Chart();
+  });
+
+  function renderTests(data) {
+    document.getElementById("testsSummary").textContent = data.summary || "";
+    const box = document.getElementById("testsContainer");
+    box.innerHTML = "";
+    for (const t of data.tests || []) {
+      const div = document.createElement("div");
+      div.className = "test-row " + (t.status === "passed" ? "passed" : t.status === "failed" ? "failed" : "");
+      let pill = `<span class="status-pill wait">не запускался</span>`;
+      if (t.status === "passed") pill = `<span class="status-pill ok">✓ ПРОШЁЛ</span>`;
+      if (t.status === "failed") pill = `<span class="status-pill err">✖ ОШИБКА</span>`;
+      div.innerHTML = `<div>${t.description}</div>${pill}`;
+      box.appendChild(div);
+    }
+  }
+
+  async function loadTests() {
+    const resp = await fetch("/api/tests-status");
+    renderTests(await resp.json());
+  }
+
+  document.getElementById("btnRunTests").addEventListener("click", async () => {
+    const btn = document.getElementById("btnRunTests");
+    btn.disabled = true;
+    btn.textContent = "⏳ Проверка...";
+    try {
+      const resp = await fetch("/api/run-tests", { method: "POST" });
+      renderTests(await resp.json());
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "▶ Проверить код";
+    }
+  });
+
+  (async function init() {
+    const resp = await fetch("/api/modes");
+    const data = await resp.json();
+    modes = data.modes || {};
+    renderWorkspace(true);
+  })();
+</script>
+</body>
+</html>

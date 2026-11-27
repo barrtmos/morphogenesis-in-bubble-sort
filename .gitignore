@@ -1,0 +1,10 @@
+# Internal working documents (not published)
+additional_docs/
+
+# Virtual environment & Python caches
+.venv/
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.pytest_cache/
