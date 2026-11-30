@@ -1,12 +1,12 @@
 > 🌐 **English** | [Русский](README.ru.md)
 
-# Checking Michael Levin's "Smart Bubble Sort": A Visual Replication
+# Michael Levin's Smart Bubble Sort: A Visual Replication
 
 An independent, deterministic, and visual check of *Taining Zhang, Adam Goldstein, Michael Levin — "Classical Sorting Algorithms as a Model of Morphogenesis"* ([arXiv:2401.05375](https://arxiv.org/abs/2401.05375), *Adaptive Behavior* 2025), focused on **Bubble Sort**.
 
-> **The idea in 20 seconds:** picture a line of 100 children trying to stand in height order. In standard Bubble Sort, a central "teacher" (an outer loop running left to right) swaps adjacent pairs. The authors removed the teacher: each element acts on its own — randomly looking at its left or right neighbor and swapping if they are out of order ("cell-view Bubble Sort"). Then 1–3 elements are "broken" (frozen), and the paper argues the array naturally works around obstacles and exhibits "delayed gratification" (temporarily getting less sorted in order to make bigger gains later).
+> **The idea in 20 seconds:** picture a line of 100 children trying to stand in height order. In standard Bubble Sort, a central "teacher" (an outer loop running left to right) swaps adjacent pairs. The authors removed the teacher: each element acts on its own — randomly looking at its left or right neighbor and swapping if they are out of order ("cell-view Bubble Sort"). Then 1–3 elements are "broken" (frozen), and the paper examines how the array continues sorting around obstacles and exhibits patterns resembling "delayed gratification" (a temporary dip in order followed by a larger rebound).
 >
-> We audited the authors' code, built a bit-exact deterministic engine, and ran **26,000 trials** — here is what actually happens, visually and without jargon.
+> **What this project is (and isn't) about:** Michael Levin is *not* claiming magic or expecting a deterministic loop to violate its own code. His philosophical move is a **shift of perspective** — viewing minimal local algorithms from the outside as behavioral patterns rather than solely as low-level `if` statements. This repository was built to **make that idea easy to see visually**, **check the numbers cleanly across 26,000 runs**, **note a few small code quirks and open questions for the authors**, and **clarify how much of the picture comes from the observer's perspective and choice of metric vs. the underlying dynamics**.
 
 ![Interactive stand: 1 glued wall — 81.8% by the paper's neighbor ruler, yet only 1 of 12 in its true slot](assets/stand_wall.png)
 
@@ -31,7 +31,7 @@ In the authors' code, two physically opposite modes are switched by commenting o
 
 ---
 
-### 2. "Delayed Gratification" (dip → boost) is an artifact of the neighbor ruler
+### 2. Where "Delayed Gratification" (dip → boost) comes from: the neighbor ruler
 
 Across all **17,000 runs**, Bubble Sort made **zero actual backward steps**: every single swap strictly reduces the total number of inverted pairs by `1` (the straight dashed line below).
 
@@ -58,7 +58,7 @@ In the paper, adding `0` to `3` immovable walls raises the average Delayed Grati
 
 ---
 
-## The Entire Algorithm in 20 Lines (No Hidden Tricks)
+## The Core Algorithm in 20 Lines
 
 The full deterministic reference engine (`SplitMix64`, 4 metrics, trajectory logger) lives in [`src/bubble_ref.py`](src/bubble_ref.py), paired with a bit-identical Numba twin (~390× faster) in [`src/bubble_fast.py`](src/bubble_fast.py). The core cell-view Bubble Sort loop is just:
 
@@ -80,7 +80,7 @@ while has_any_valid_move(values, states):
         states[i], states[j] = states[j], states[i]
 ```
 
-There is no obstacle-avoidance logic, no memory of previous swaps, and no uphill planning anywhere in the loop.
+That is the entire local rule — no explicit obstacle-avoidance logic, no memory of previous swaps, and no planned backtracking. Everything observed above emerges from this minimal loop together with the chosen measurement lens.
 
 ---
 

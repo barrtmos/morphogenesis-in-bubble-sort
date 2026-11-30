@@ -230,7 +230,7 @@ def main() -> None:
     showcase_runs = [
         {
             "id": "showcase_wall_illusion",
-            "title": "Иллюзия обхода стены (N=100, 1 приклеен)",
+            "title": "Разделение массива стеной (N=100, 1 приклеен)",
             "params": {"n": 100, "seed": best_wall_1["seed"], "frozen_count": 1, "frozen_mode": "immovable", "algo_variant": "cell", "rules_fidelity": "honest"},
             "highlights": {
                 "levin_order_pct": round(best_wall_1["levin_order_pct"], 1),

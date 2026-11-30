@@ -110,6 +110,8 @@ In *Ingressing Minds* (2025/2026, Section 6.3 & Fig. 14), M. Levin cites the sor
 
 In 2026, **Project Delphi / MorphoEval** (Joel Dietz, [`fractastical/morpholib`](https://github.com/fractastical/morpholib), fork [`barrtmos/morpholib`](https://github.com/barrtmos/morpholib), module `sorting-morphogenesis/`) audited these claims across **Python 3, C++20, Node.js, and Lean 4**.
 
+> **Important framing note:** Critics of Levin's sorting papers often argue against a strawman — as if the authors expected "magic" or a deterministic loop to violate its own code. That is not the claim. Levin's core philosophical move is an **observer-level shift of perspective**: rather than describing Bubble Sort solely bottom-up ("an `if` statement swapping two adjacent values"), he invites us to examine the macroscopic behavioral pattern (apparent setbacks followed by catch-up, continuing to sort despite defects) as a minimal model of basal competence. The purpose of this study is therefore not to prove the obvious absence of miracles, but to visualize the mechanics clearly, check the code and numbers reproducibly, and show precisely where the conclusions follow from that perspective vs. where they depend on the chosen metric ($E(v)$ vs. $I(v)$), the defect mode (`immovable` vs. `movable`), or small implementation quirks.
+
 ### 4.1. Weak Structural Platonism vs. Strong Dualist Ingress
 
 `morpholib`'s evaluation ([`PLATONIC_SPACE_CLAIMS_EVALUATION.md`](https://github.com/barrtmos/morpholib/blob/main/sorting-morphogenesis/PLATONIC_SPACE_CLAIMS_EVALUATION.md) and its companion essay *"88.1% on the Math, 0% on the Ghosts"*) draws a clean distinction:
@@ -121,7 +123,7 @@ In 2026, **Project Delphi / MorphoEval** (Joel Dietz, [`fractastical/morpholib`]
 * **Falsifiability Criterion (Nathan Sweet / *Sweet Rationalism*, discussed in `morpholib`):**
   Sufficiency of the local dynamics $D$ does not by itself logically disprove a Platonic layer $P$, but scientifically $D + P$ earns evidential credit only when a pre-registered $D + P$ prediction outperforms the best pure-$D$ rival on held-out data.
 
-### 4.2. Overlap and Distinct Contributions vs. `morpholib`
+### 4.2. Overlap and Specific Focus of This Study vs. `morpholib`
 
 | Bubble Sort Audit Aspect | `barrtmos/morpholib` (`fractastical/morpholib`) | This Repository (`morphogenesis-in-bubble-sort`) |
 | :--- | :--- | :--- |
