@@ -1,195 +1,168 @@
-# Независимая проверка статьи М. Левина о сортировке как модели морфогенеза (Bubble Sort)
+> 🌐 **English** | [Русский](README.ru.md)
 
-Наглядная и полностью воспроизводимая проверка работы *Taining Zhang, Adam Goldstein, Michael Levin — «Classical Sorting Algorithms as a Model of Morphogenesis»* ([arXiv:2401.05375](https://arxiv.org/abs/2401.05375)) на примере **сортировки пузырьком** (*Bubble Sort*).
+# Checking Michael Levin's "Smart Bubble Sort": A Visual Replication
 
----
+An independent, deterministic, and visual check of *Taining Zhang, Adam Goldstein, Michael Levin — "Classical Sorting Algorithms as a Model of Morphogenesis"* ([arXiv:2401.05375](https://arxiv.org/abs/2401.05375), *Adaptive Behavior* 2025), focused on **Bubble Sort**.
 
-## Общая задумка проекта
+> **The idea in 20 seconds:** picture a line of 100 children trying to stand in height order. In standard Bubble Sort, a central "teacher" (an outer loop running left to right) swaps adjacent pairs. The authors removed the teacher: each element acts on its own — randomly looking at its left or right neighbor and swapping if they are out of order ("cell-view Bubble Sort"). Then 1–3 elements are "broken" (frozen), and the paper argues the array naturally works around obstacles and exhibits "delayed gratification" (temporarily getting less sorted in order to make bigger gains later).
+>
+> We audited the authors' code, built a bit-exact deterministic engine, and ran **26,000 trials** — here is what actually happens, visually and without jargon.
 
-В классическом пузырьке вдоль массива идёт внешний цикл («учитель») и по порядку меняет местами соседние элементы. Авторы статьи убрали внешний цикл: каждый элемент действует сам по себе — случайно смотрит на соседа слева или справа на 1 шаг и меняется с ним, если они стоят не по росту («клеточный пузырёк»). Затем часть элементов «замораживают» (ломают) и делают два главных вывода:
-1. **Устойчивость к поломкам («обход препятствий»):** очередь без специальных инструкций обхода продолжает выстраиваться по росту даже со сломанными участниками и справляется лучше классического алгоритма.
-2. **«Отложенное вознаграждение» (*Delayed Gratification*, откат → буст):** по ходу сортировки показатель порядка иногда временно проседает («откат»), а затем делает более сильный рывок вверх («буст»), причём при добавлении неподвижных преград (от 0 до 3 штук) средний коэффициент этого эффекта растёт с `0.24` до `0.37`.
-
-Цель этого репозитория — **не спорить с лозунгами, а показать всю кухню глазами и на точных цифрах**:
-1. Разобрать реальные недоговорки, технические особенности и неточности в паре «текст статьи — исходный код авторов».
-2. Показать механику обоих эффектов наглядно и простым языком (через локальный браузерный **Визуальный стенд** с живой анимацией шеренги и синхронными графиками), без перегруза академическими терминами.
-3. Сопоставить две точки зрения на один и тот же эффект неподвижных преград и роста `0.24 → 0.37`: взгляд «снизу вверх» (статистическая закономерность выбранной метрики на разделённом массиве) и взгляд «сверху вниз» (почему бывший программист Майкл Левин рассматривает это как простейшую модель эмерджентной самоорганизации на ненадёжных компонентах без центрального управления).
-
-### Архитектурный принцип проверки
-* **Прозрачный эталон (`Python`) + быстрый близнец (`Numba`):** сначала написан короткий, легко читаемый эталон пузырька на чистом Python, затем — скомпилированный ускоритель на `@njit` (быстрее в **~390 раз** на `N = 100`), который автотестами проверен на **100% пошаговое совпадение** с эталоном по всем кривым.
-* **Строгая воспроизводимость:** в отличие от многопоточного кода авторов без `seed`, все наши прогоны используют единый детерминированный 64-битный генератор `SplitMix64` — любой отдельный прогон или серию из тысяч очередей можно повторить один в один.
-* **Наглядность без внешних сервисов:** браузерный стенд работает локально на стандартном `http.server` и раздаёт графики офлайн прямо из виртуального окружения.
+![Interactive stand: 1 glued wall — 81.8% by the paper's neighbor ruler, yet only 1 of 12 in its true slot](assets/stand_wall.png)
 
 ---
 
-## Краткая выжимка результатов
+## 3 Key Findings — Visually and by the Numbers
 
-Подробный текстовый разбор лежит в [`FINAL_ANALYSIS.txt`](FINAL_ANALYSIS.txt) (и продублирован во вкладке **«Итоговый разбор»** Визуального стенда). Главное в четырёх пунктах (очередь `N = 100`, по `1 000` прогонов на режим):
+### 1. One label ("frozen cell") hides two completely opposite defects
 
-1. **Две разные поломки под одним названием:** в коде авторов под словом «замороженная клетка» скрыты два противоположных режима:
-   * **«Уснувший» (`movable` — сам ход не начинает, но соседи двигать могут):** при `1` уснувшем клеточный пузырёк собирает очередь на `100.0%` за счёт двустороннего подталкивания соседями (против `5.8%` у одностороннего школьного цикла). Но при `2` и `3` уснувших две пассивные клетки часто встречаются вплотную не по росту и взаимно клинят друг друга (`50.4%` и `82.8%` заклиниваний).
-   * **«Приклеенный к полу» (`immovable` — глухая стена):** перепрыгивать через соседа пузырёк не умеет, поэтому стена намертво делит очередь на изолированные отсеки. На своих законных местах в общей сотне остаются всего `6.6%` (1 стена) — `1.9%` (3 стены) элементов, и результат клеточного пузырька здесь полностью совпадает со школьным. «Почти полный порядок» (`98.1%`–`94.6%`) в статье показывает соседская линейка («ошибка монотонности»), которая проверяет только стоящих вплотную соседей и фиксирует гладкость внутри отсеков, не видя разрыва между ними.
-2. **Природа волн «откат → буст»:** глобальное число перепутанных пар в пузырьке уменьшается ровно на `1` на каждом обмене (`0` реальных шагов назад за `17 000` прогонов). Локальный «откат» на соседской линейке возникает, когда один крупный перепад временно дробится на два соседских (например, `[3, 4, 1, 2] → [3, 1, 4, 2]`), а затем схлопывается с выигрышем («буст»).
-3. **Проверка роста коэффициента `0.24 → 0.37`:** там, где поломку **реально обходят** (уснувшие клетки), коэффициент `DG` не растёт вовсе (`0.38 → 0.37 → 0.38 → 0.38`). Растёт он (`0.24 → 0.37` в потоках авторов, `0.38 → 0.50` при одиночном случайном шаге и `0.08 → 0.22` у обычного школьного пузырька) **только на глухих стенах**, разделяющих массив на изолированные секции. При этом напрашивавшаяся версия про «укорочение кусков до ~25 элементов» при прямой контрольной проверке не подтвердилась: массив из `403` элементов, разрезанный тремя стенами на **четыре полноценных куска по `100`**, всё равно даёт за весь массив более высокий коэффициент, чем обычная сотня без стен (`0.444` против `0.378` при `B = 1`). Точная математическая причина этого прироста на разделённом массиве остаётся открытой.
-4. **Технические шероховатости в репозитории авторов:** полное отсутствие `seed` и гонка потоков ОС с `time.sleep(1)`, выбор позиций поломок с возвращением (`random.randint` даёт ~3% дублей при 3 поломках на `N = 100`), досрочная остановка в `26.2%` запусков на `1` толкаемой клетке из-за игнорирования замороженных соседей в `should_move()`, подмена формулы нырков на подсчёт плоских полочек в скрипте для расстояния Спирмена и пропущенное деление на `n` в конце функции расчёта индекса.
+In the authors' code, two physically opposite modes are switched by commenting out one line inside `swap`:
+* **"Glued to the floor" (`immovable` wall):** Bubble Sort can only swap adjacent items — nothing can jump over a wall. A glued cell permanently splits the array into isolated segments. Only **6.6% → 1.9%** of elements end up in their true global slots (**0.0%** fully sorted arrays), and cell-view Bubble Sort produces the **exact same final result** as classical Bubble Sort. The headline **98.1% → 94.6%** order comes from the paper's adjacent-neighbor metric, which checks only touching neighbors inside each segment and ignores the global split.
+* **"Asleep" (`movable` defect):** initiates no swaps on its own, but active neighbors can still push it. With **1 sleeping cell**, cell-view Bubble Sort truly reaches **100.0%** perfect sorting (active neighbors push it from *both* sides, vs. **5.8%** for one-way classical Bubble Sort). With **2–3 sleeping cells**, however, two passive cells frequently meet adjacent out of order and permanently jam each other (**50.4%** and **82.8%** jammed runs).
+
+![Two different meanings of a broken cell: immovable walls vs. movable asleep cells](assets/fig2_two_breakages_en.png)
+
+<details>
+<summary><b>See a live mutual jam of two sleeping cells in the interactive stand (screenshot)</b></summary>
+
+![Mutual jam of two sleeping cells 7 and 1 in the interactive stand](assets/stand_jam.png)
+
+</details>
 
 ---
 
-## Структура проекта: что где лежит и за что отвечает
+### 2. "Delayed Gratification" (dip → boost) is an artifact of the neighbor ruler
 
-```text
-morphogenesis-in-bubble-sort/
-├── README.md                        # Описание проекта, устройства модулей и команд запуска
-├── FINAL_ANALYSIS.txt               # Чистовой итоговый разбор простым языком
-├── PROGRESS.txt                     # Журнал фактически выполненных этапов и замеров
-├── requirements.txt                 # Точные версии реально используемых Python-зависимостей
-│
-├── src/                             # Расчётное ядро, метрики и скрипты серийных опытов
-│   ├── rng.py                       # Детерминированный 64-битный ГСЧ SplitMix64 и тасование Фишера—Йетса
-│   ├── metrics.py                   # 4 линейки беспорядка + формулы индекса DG (точная и авторские)
-│   ├── bubble_ref.py                # Читаемый эталон пузырька на чистом Python (с записью шагов для плеера)
-│   ├── bubble_fast.py               # Быстрый близнец на Numba (@njit, O(1) шаг) + параллельный пул серий
-│   ├── run_experiments.py           # Главная серия: 17 режимов × 1000 прогонов на N=100 -> results/stage6_summary.*
-│   └── run_scale_check.py           # Контрольная серия: 100 без стен vs 403 с 3 стенами (4×100) -> results/scale_check.*
-│
-├── web/                             # Локальный браузерный «Визуальный стенд» (работает офлайн)
-│   ├── server.py                    # HTTP-сервер стенда (API режимов, сводки 1000 прогонов и запуска pytest)
-│   ├── index.html                   # Интерфейс стенда (Canvas-анимация очереди, графики Plotly, таблицы, разбор)
-│   └── demo_data.py                 # Базовые демонстрационные сценарии на коротких рядах
-│
-├── tests/                           # Автоматические тесты (pytest)
-│   ├── test_bubble_ref.py           # 7 тестов эталонного движка, ГСЧ, видов поломок и формул метрик
-│   └── test_twin_equivalence.py     # 3 теста пошагового совпадения Python-эталона и Numba-близнеца (335 прогонов)
-│
-└── results/                         # Сохранённые результаты серийных расчётов
-    ├── stage6_summary.txt           # Текстовая таблица главной серии (17 000 прогонов, N=100)
-    ├── stage6_summary.json          # Полные данные главной серии и отобранные показательные seed (для стенда)
-    ├── scale_check.txt              # Текстовая сводка проверки «4 куска по 100 против целой сотни»
-    └── scale_check.json             # Подробные цифры проверки масштаба при пачках шагов B = 1, 5, 10
+Across all **17,000 runs**, Bubble Sort made **zero actual backward steps**: every single swap strictly reduces the total number of inverted pairs by `1` (the straight dashed line below).
+
+Where do the dips on the blue curve come from? The paper measures disorder with an **adjacent-neighbor ruler** — counting how many neighbors stand out of order (`arr[i] < arr[i - 1]`). When a normal valid swap turns `[3, 4, 1, 2]` into `[3, 1, 4, 2]`, one big downward step (`4 > 1`) temporarily splits into two smaller steps (`3 > 1` and `4 > 2`), then both collapse to `0`. This happens **even with zero defects** (an average of `119.6` dip→boost episodes per run at `N = 100`).
+
+![Two rulers on the exact same run: 4-bar diagram and real N=100 trajectory](assets/fig1_two_rulers_en.png)
+
+<details>
+<summary><b>See a live "dip → boost" phase highlighted in the interactive stand (screenshot)</b></summary>
+
+![Live dip and boost phase in the interactive stand](assets/stand_dg.png)
+
+</details>
+
+---
+
+### 3. Why the `DG` index rises on walls — and an open puzzle (`4 × 100` vs. `100`)
+
+In the paper, adding `0` to `3` immovable walls raises the average Delayed Gratification index `DG = (boost − dip) / dip` from `0.24` to `0.37` (in our single-step engine, from `0.38` to `0.50`). Our control experiments uncovered two surprises:
+1. On **movable ("asleep") defects** — where obstacles are actually navigated around — `DG` **does not rise at all** (`0.38 → 0.37 → 0.38 → 0.38`). It rises **only on solid walls** — and rises by the exact same `+0.14` even in **deterministic classical Bubble Sort** (`0.08 → 0.22`), where cells have no autonomy whatsoever.
+2. The obvious "shorter segments (~25 items)" explanation **failed a direct control check**: take an array of `403` items and cut it with 3 immovable walls into **four full segments of 100**. Even though every segment is a full 100 items long, the whole-array `DG` is still noticeably higher than a plain 100-item array (**`0.444`** vs. **`0.378`** at burst `B = 1`; meanwhile a plain `N = 403` array without walls gives **`0.377`**). The exact mathematical mechanism behind this rise on partitioned arrays remains an open question.
+
+![DG growth on solid walls and the 4x100 vs 100 control check](assets/fig3_dg_paradox_en.png)
+
+---
+
+## The Entire Algorithm in 20 Lines (No Hidden Tricks)
+
+The full deterministic reference engine (`SplitMix64`, 4 metrics, trajectory logger) lives in [`src/bubble_ref.py`](src/bubble_ref.py), paired with a bit-identical Numba twin (~390× faster) in [`src/bubble_fast.py`](src/bubble_fast.py). The core cell-view Bubble Sort loop is just:
+
+```python
+# Cell states: ACTIVE (normal), MOVABLE (asleep), IMMOVABLE (glued wall)
+while has_any_valid_move(values, states):
+    i = rng.rand_below(n)                  # pick a random cell
+    if states[i] != ACTIVE:
+        continue                           # broken cells never initiate a swap
+
+    look_right = rng.rand_bit() == 1       # look 1 step left or right at random
+    j = i + 1 if look_right else i - 1
+    if not (0 <= j < n):
+        continue
+
+    out_of_order = (values[i] > values[j]) if look_right else (values[i] < values[j])
+    if out_of_order and states[j] != IMMOVABLE:
+        values[i], values[j] = values[j], values[i]
+        states[i], states[j] = states[j], states[i]
 ```
 
-> **Примечание об оригинальном коде авторов статьи:**
-> Все модули этого проекта (`src/`, `web/`, `tests/`) написаны полностью с нуля. Для локального аудита и сверки на этапе исследования использовался официальный репозиторий авторов работы (T. Zhang, A. Goldstein, M. Levin): [github.com/Zhangtaining/cell_research](https://github.com/Zhangtaining/cell_research). В состав нашего проекта код авторов не включён по лицензионным соображениям (права на него принадлежат авторам, открытая лицензия на перераспространение в их репозитории не указана) — при необходимости локальной сверки его можно скачать напрямую у авторов по ссылке выше.
-
-### Подробнее о ключевых модулях `src/`
-
-* **`src/rng.py`** — реализует `SplitMix64` на чистой 64-битной целой арифметике. Одинаково работает и в Python-эталоне, и внутри `@njit`-ядра `Numba`, поэтому при одном и том же `seed` стартовая перестановка, позиции поломок и вся цепочка случайных взглядов клеток совпадают бит в бит.
-* **`src/metrics.py`** — считает 4 оценки беспорядка на каждом обмене:
-  1. `adj_errors` — число соседских ступенек вниз `arr[i] < arr[i - 1]` («ошибка монотонности» из статьи);
-  2. `inversions` — общее число перепутанных пар во всей очереди;
-  3. `spearman_distance` — суммарное расстояние всех элементов до своих законных мест `1..N`;
-  4. `healthy_inversions` — перепутанные пары среди неприклеенных участников.
-  Здесь же реализованы `wandering_index_fixed` (точная формула коэффициента `DG = (буст − откат) / откат`), `wandering_index_authors_buggy` (воспроизведение бага с пропущенным делением на `n` в коде авторов) и `plateau_count_authors_spearman` (подсчёт ровных полочек на дистанции Спирмена).
-* **`src/bubble_ref.py`** — прозрачная эталонная реализация с переключателями:
-  * `algo_variant`: `"cell"` (случайная клетка смотрит влево/вправо на 1 шаг) или `"classic"` (школьный проход слева направо);
-  * `frozen_mode`: `"movable"` (уснувший толкаемый) или `"immovable"` (приклеенная стена);
-  * `rules_fidelity`: `"honest"` (уникальные индексы поломок и точная проверка всех возможных ходов) или `"authors"` (выбор с повторами и игнорирование `FREEZE`-соседей при остановке, как в коде авторов);
-  * `max_steps`: жёсткий предохранитель от бесконечного цикла с флагом `hit_max_steps`.
-* **`src/bubble_fast.py`** — скоростной двойник эталона на `Numba`. Вместо полного пересчёта массива длиной `N` обновляет все метрики и счётчик доступных ходов локально вокруг меняющейся пары за `O(1)`, а функция `run_batch_parallel` раскладывает тысячи `seed` по ядрам процессора через `multiprocessing.Pool`.
+There is no obstacle-avoidance logic, no memory of previous swaps, and no uphill planning anywhere in the loop.
 
 ---
 
-## Установка и подготовка окружения
+## Try It Yourself: Local Interactive Stand (`EN | RU`)
 
-Требуется **Python 3.12+** (проверено на Python `3.12.3` в Linux).
+The repository includes an offline browser-based visual stand (no external CDN required; **defaults to English with an instant `EN | RU` toggle**): step-by-step bar animation on a 12-item lineup, defect-mode switcher, click-to-seek charts, highlighted "dip → boost" replay, 1,000-run batch summary, and one-click `pytest` runner.
 
 ```bash
-# 1. Создать виртуальное окружение в корне проекта
+# 1. Create a virtual environment (Python 3.12+)
 python3 -m venv .venv
-
-# 2. Установить зависимости с фиксированными версиями
 .venv/bin/pip install -r requirements.txt
-```
 
-> При первом вызове `Numba` один раз компилирует `@njit`-функции в машинный код (занимает ~1–2 секунды) и кэширует результат в `__pycache__`.
-
----
-
-## Как запускать стенд, автотесты и расчёты
-
-Все команды выполняются из корня проекта.
-
-### 1. Визуальный стенд в браузере
-
-```bash
+# 2. Launch the local interactive stand
 .venv/bin/python -m web.server --port 8765
 ```
 
-После запуска открой в браузере **`http://127.0.0.1:8765`** (при необходимости можно указать другой порт или адрес через `--host` и `--port`). Останавливается сервер обычным `Ctrl+C`.
-
-Что доступно внутри стенда:
-* **Вкладки «Тезис 1: Поломки» и «Тезис 2: Откат → буст»** — живой пошаговый плеер на единой очереди из 12 человек (переключатели: *Без поломок*, *1 уснул*, *2 уснули*, *1 приклеен*, *2 приклеены*, кнопка выбора другой случайной очереди, перемотка ползунком или кликом прямо по графику, кнопка *«⚡ Проиграть откат → буст»* с цветовой разметкой красной фазы спада и голубой фазы рывка).
-* **Вкладка «Серия 1000 прогонов»** — интерактивные диаграммы и сводная таблица всех 17 режимов масштаба статьи (`N = 100`, по `1 000` запусков).
-* **Вкладка «Итоговый разбор»** — свёрстанный полный текст разбора со всеми выводами.
-* **Вкладка «Автотесты»** — список всех модульных и перекрёстных тестов проекта с кнопкой **«▶ Проверить код»**, запускающей `pytest` прямо из интерфейса.
+Open **`http://127.0.0.1:8765`** in your browser (`Ctrl+C` to stop).
 
 ---
 
-### 2. Автотесты (`pytest`)
+## 🔬 Want to Dig Deeper? (Technical & Analytical Report)
 
-Запуск всех проверок из терминала:
+For readers who want full tables, code-level audit details, and the philosophical context:
 
-```bash
-.venv/bin/python -m pytest -v
+* **[`TECHNICAL_REPORT.md`](TECHNICAL_REPORT.md)** ([Русская версия](TECHNICAL_REPORT.ru.md)) — structured technical report covering:
+  * complete summary tables across all **`26,000` runs** (`17` modes × `1,000` at `N = 100` + `9,000` scale-control runs);
+  * line-by-line audit of **6 technical discrepancies & bugs** in the authors' repository (`Zhangtaining/cell_research`);
+  * philosophical framing (*Ingressing Minds*, "weak structural Platonism" vs. "strong dualist ingress") compared side-by-side with the independent `morpholib` audit;
+  * formal statement of the open `4 × 100` partitioned-array `DG` observation.
+* **[`results/stage6_summary.txt`](results/stage6_summary.txt)** and **[`results/scale_check.txt`](results/scale_check.txt)** — raw summary tables (full JSON files sit alongside them in `results/`).
+
+---
+
+<details>
+<summary><b>Repository map & commands to reproduce tests, experiments, and figures</b></summary>
+
+```text
+.
+├── README.md                  # Visual overview (English — primary)
+├── README.ru.md               # Visual overview (Russian)
+├── TECHNICAL_REPORT.md        # Technical & analytical report (English — primary)
+├── TECHNICAL_REPORT.ru.md     # Technical & analytical report (Russian)
+├── requirements.txt           # Pinned Python package versions
+│
+├── assets/                    # PNG figures (EN + RU) and interactive stand screenshots
+│   ├── fig1_two_rulers_en.png (+ fig1_two_rulers.png)
+│   ├── fig2_two_breakages_en.png (+ fig2_two_breakages.png)
+│   ├── fig3_dg_paradox_en.png (+ fig3_dg_paradox.png)
+│   ├── stand_wall.png
+│   ├── stand_dg.png
+│   └── stand_jam.png
+│
+├── src/
+│   ├── rng.py                 # Deterministic 64-bit SplitMix64 PRNG
+│   ├── metrics.py             # 4 disorder metrics + fixed & authors' DG formulas
+│   ├── bubble_ref.py          # Clean pure-Python reference engine
+│   ├── bubble_fast.py         # Bit-identical Numba (@njit) twin (~390x faster)
+│   ├── run_experiments.py     # Main batch: 17 modes × 1,000 runs at N=100
+│   ├── run_scale_check.py     # Control check: 100 vs 403 (4×100) vs 403
+│   └── make_figures.py        # Regenerates PNG charts into assets/
+│
+├── web/                       # Offline interactive visual stand (EN | RU)
+├── tests/                     # 10 pytest checks (incl. 335 Python-vs-Numba runs)
+└── results/                   # Saved batch outputs (.txt and .json)
 ```
 
-Что именно проверяют **10 автотестов**:
-* детерминированность `SplitMix64` и тасования;
-* 100% сборку здоровой очереди в обоих вариантах пузырька;
-* 100% сборку при `1` уснувшем в клеточном пузырьке и природу взаимного клина двух спящих клеток при `2–3` поломках;
-* полную непроницаемость приклеенной стены (ни одно число не переходит в другой отсек, а соседских сбоев в финале не больше двух);
-* строгое убывание глобальных инверсий на `-1` за каждый обмен и отсутствие ухудшений расстояния Спирмена на всех режимах;
-* механику ложного «нырка» на `[3, 4, 1, 2] → [3, 1, 4, 2]`, точность формул `DG` и работу предохранителя `max_steps`;
-* **пошаговое совпадение Python-эталона и Numba-близнеца** на `335` прогонах всех комбинаций режимов (включая `N = 100` и принудительную отсечку по `max_steps`), а также корректность параллельного пакетного запуска.
-
----
-
-### 3. Пересчёт массовых экспериментальных серий
-
-Готовые результаты уже лежат в папке `results/`. Чтобы пересчитать их с нуля на своей машине:
+Commands from the repository root:
 
 ```bash
-# Главная серия: 17 режимов × 1000 прогонов на N=100 (17 000 прогонов, ~4 секунды)
-# Перезапишет results/stage6_summary.json и results/stage6_summary.txt
+# Run all 10 automated tests (including step-by-step Python vs. Numba parity on 335 runs)
+.venv/bin/python -m pytest -v
+
+# Re-run the main 17,000-trial batch (~4 s)
 .venv/bin/python -m src.run_experiments
 
-# Контрольная проверка версии о «коротких кусках»:
-# N=100 без стен vs N=403 с 3 стенами (4 куска по 100) vs N=403 без стен при B = 1, 5, 10 (9 000 прогонов, ~6 секунд)
-# Перезапишет results/scale_check.json и results/scale_check.txt
+# Re-run the 9,000-trial scale control (4×100 vs. 100, ~6 s)
 .venv/bin/python -m src.run_scale_check
+
+# Regenerate the PNG charts in assets/
+.venv/bin/python -m src.make_figures
 ```
 
----
+> **Note on the authors' original code:** every module in this repository was written from scratch. The official authors' repository ([`Zhangtaining/cell_research`](https://github.com/Zhangtaining/cell_research)) was audited locally and is not redistributed here for licensing reasons.
 
-### 4. Вызов расчётного движка напрямую из Python
-
-Если нужно прогнать отдельный сценарий вручную:
-
-```python
-from src.bubble_ref import run_bubble_experiment
-from src.bubble_fast import run_bubble_fast
-
-# 1. Прозрачный эталон (умеет записывать все кадры для пошагового разбора)
-ref_run = run_bubble_experiment(
-    n=12,
-    seed=5,
-    frozen_count=1,
-    frozen_mode="immovable",   # "movable" (уснул) | "immovable" (стена)
-    algo_variant="cell",       # "cell" (клеточный) | "classic" (школьный)
-    rules_fidelity="honest",   # "honest" | "authors"
-    record_trajectory=True,
-)
-
-# 2. Быстрый близнец на Numba для больших очередей (даёт побитово те же кривые метрик)
-fast_run = run_bubble_fast(
-    n=100,
-    seed=42,
-    frozen_count=3,
-    frozen_mode="immovable",
-    algo_variant="cell",
-    rules_fidelity="honest",
-)
-print("Финальная соседская ошибка:", fast_run.curve_adj_errors[-1])
-print("Финальные глобальные инверсии:", fast_run.curve_inversions[-1])
-print("Коэффициент DG:", round(fast_run.wandering_fixed, 3))
-```
+</details>

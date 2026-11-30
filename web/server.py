@@ -138,7 +138,9 @@ def _pack_run_for_ui(res: BubbleRunResult, key: str, title: str) -> dict:
                 "on_own_place": on_own_place,
                 "levin_order_pct": levin_order_pct,
                 "real_order_pct": real_order_pct,
-                "note": _human_step_text(s, vals, states, phase),
+                "note": _human_step_text(s, vals, states, phase, lang="en"),
+                "note_en": _human_step_text(s, vals, states, phase, lang="en"),
+                "note_ru": _human_step_text(s, vals, states, phase, lang="ru"),
             }
         )
 
@@ -155,7 +157,44 @@ def _pack_run_for_ui(res: BubbleRunResult, key: str, title: str) -> dict:
     }
 
 
-def _human_step_text(step_obj: dict, vals: list[int], states: list[int], phase: str) -> str:
+def _human_step_text(
+    step_obj: dict,
+    vals: list[int],
+    states: list[int],
+    phase: str,
+    lang: str = "ru",
+) -> str:
+    if lang == "en":
+        if step_obj["step"] == 0:
+            return f"Start: the exact same shuffled line of {len(vals)} items. Goal: sort by height from 1 to {len(vals)}."
+
+        blocked = step_obj.get("blocked")
+        if blocked:
+            a, w = blocked
+            return f"Item {vals[a]} bumped into glued item {vals[w]} — the wall cannot move, so nobody can pass."
+
+        swap = step_obj.get("swap")
+        if swap:
+            i, j = swap
+            lo_val, hi_val = vals[i], vals[j]
+            if phase == "dip":
+                return (
+                    f"DIP PHASE (PAPER'S RULER): swapped {hi_val} and {lo_val}. Both actually moved closer to home, "
+                    f"but adjacent downward steps increased — so the paper's neighbor ruler shows a drop!"
+                )
+            if phase == "boost":
+                return (
+                    f"BOOST PHASE (PAPER'S RULER): swapped {hi_val} and {lo_val}. Adjacent steps collapse — "
+                    f"the paper's curve jumps upward (while global order simply kept rising steadily all along)."
+                )
+            if states[i] == 1 or states[j] == 1:
+                p_val = lo_val if states[i] == 1 else hi_val
+                a_val = hi_val if states[i] == 1 else lo_val
+                return f"Active item {a_val} swapped with sleeping item {p_val} — nudging it closer to its target slot."
+            return f"Swapped {hi_val} and {lo_val}."
+
+        return ""
+
     if step_obj["step"] == 0:
         return f"Старт: одна и та же перемешанная очередь из {len(vals)} человек. Задача — встать по росту от 1 до {len(vals)}."
 
@@ -279,11 +318,22 @@ def run_pytest_suite() -> dict:
     tests_list = list(discovered.values())
     passed = sum(1 for t in tests_list if t["status"] == "passed")
     failed = sum(1 for t in tests_list if t["status"] == "failed")
+    total = len(tests_list)
     return {
         "ran": True,
-        "summary": f"Проверено: {passed} из {len(tests_list)} успешно ({elapsed} с)"
+        "passed": passed,
+        "failed": failed,
+        "total": total,
+        "elapsed": elapsed,
+        "summary": f"Passed: {passed} of {total} ({elapsed} s)"
         if failed == 0
-        else f"Ошибок: {failed} из {len(tests_list)}",
+        else f"Failed: {failed} of {total}",
+        "summary_en": f"Passed: {passed} of {total} ({elapsed} s)"
+        if failed == 0
+        else f"Failed: {failed} of {total}",
+        "summary_ru": f"Проверено: {passed} из {total} успешно ({elapsed} с)"
+        if failed == 0
+        else f"Ошибок: {failed} из {total}",
         "tests": tests_list,
     }
 
@@ -353,7 +403,10 @@ class StandRequestHandler(BaseHTTPRequestHandler):
             self._send_json(
                 {
                     "ran": False,
-                    "summary": f"Готово к запуску ({len(tests)} проверок).",
+                    "total": len(tests),
+                    "summary": f"Ready to run ({len(tests)} checks).",
+                    "summary_en": f"Ready to run ({len(tests)} checks).",
+                    "summary_ru": f"Готово к запуску ({len(tests)} проверок).",
                     "tests": tests,
                 }
             )
