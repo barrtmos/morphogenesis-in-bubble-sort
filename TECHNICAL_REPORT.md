@@ -123,7 +123,7 @@ In 2026, **Project Delphi / MorphoEval** (Joel Dietz, [`fractastical/morpholib`]
 
 ### 4.2. Overlap and Distinct Contributions vs. `morpholib`
 
-| Bubble Sort Audit Aspect | `barrtmos/morpholib` (`fractastical/morpholib`) | This Repository (`sorting-morphogenesis-check-2`) |
+| Bubble Sort Audit Aspect | `barrtmos/morpholib` (`fractastical/morpholib`) | This Repository (`morphogenesis-in-bubble-sort`) |
 | :--- | :--- | :--- |
 | Elements crossing an `immovable` wall | Proved: **`0` crossings** (incl. Lean 4 theorem) | Independently confirmed: **`0` crossings**, `0.0%` perfect sorts, `6.6% → 1.9%` in true slots |
 | Uphill steps on $I(v)$ | Proved: **`0` uphill steps** ($\Delta I = -1$), `DG` is an $E(v)$ projection (`[2,4,1,3] → [2,1,4,3]`) + Hoel Causal Emergence 2.0 ($\Delta\mathrm{CP}(I) = +0.119$, $\Delta\mathrm{CP}(E) = -0.253$) | Independently confirmed across `17,000` runs: **`0` uphill steps** on $I(v)$ and $S(v)$, `[3,4,1,2] → [3,1,4,2]`, `DG = 0.38` at `f = 0` |
