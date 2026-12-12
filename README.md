@@ -48,11 +48,20 @@ Where do the dips on the blue curve come from? The paper measures disorder with 
 
 ---
 
-### 3. Why the `DG` index rises on walls — and an open puzzle (`4 × 100` vs. `100`)
+### 3. Why the `DG` index rises on walls — and the `4 × 100` puzzle solved
 
-In the paper, adding `0` to `3` immovable walls raises the average Delayed Gratification index `DG = (boost − dip) / dip` from `0.24` to `0.37` (in our single-step engine, from `0.38` to `0.50`). Our control experiments uncovered two surprises:
+In the paper, adding `0` to `3` immovable walls raises the average Delayed Gratification index `DG = (boost − dip) / dip` from `0.24` to `0.37` (in our single-step engine, from `0.38` to `0.50`). Our control experiments uncovered two surprises, and a third check explained them:
 1. On **movable ("asleep") defects** — where obstacles are actually navigated around — `DG` **does not rise at all** (`0.38 → 0.37 → 0.38 → 0.38`). It rises **only on solid walls** — and rises by the exact same `+0.14` even in **deterministic classical Bubble Sort** (`0.08 → 0.22`), where cells have no autonomy whatsoever.
-2. The obvious "shorter segments (~25 items)" explanation **failed a direct control check**: take an array of `403` items and cut it with 3 immovable walls into **four full segments of 100**. Even though every segment is a full 100 items long, the whole-array `DG` is still noticeably higher than a plain 100-item array (**`0.444`** vs. **`0.378`** at burst `B = 1`; meanwhile a plain `N = 403` array without walls gives **`0.377`**). The exact mathematical mechanism behind this rise on partitioned arrays remains an open question.
+2. The obvious "shorter segments (~25 items)" explanation **failed a direct control check**: take an array of `403` items and cut it with 3 immovable walls into **four full segments of 100**. Even though every segment is a full 100 items long, the whole-array `DG` is still noticeably higher than a plain 100-item array (**`0.444`** vs. **`0.378`** at burst `B = 1`; meanwhile a plain `N = 403` array without walls gives **`0.377`**). This puzzle is now solved — see point 3.
+3. **The answer: it's the order in which steps enter the shared curve.** Every swap leaves one mark in the neighbor ruler's "log": **R** — a retreat, i.e. a dip (one more adjacent error), or **A** — an advance toward the goal (one fewer). The log is cut into episodes "a run of R's, then a run of A's", each episode scores `(A − R) / R`, and `DG` is the average over episodes.
+   * In a single array a retreat is usually cancelled by an advance soon after, so the log is full of short `R A` pairs scoring `0` — and `DG` stays low.
+   * In `4 × 100` the four segments sort at the same time and write into **one** shared log, interleaved. A segment's `R A` pairs get split by other segments' marks, and the surplus A's (the array is sorting, so advances slightly outnumber retreats) stick to other segments' R's. Example: logs `R A R A A` and `R A A R A` give `DG = 0.5` each, still `0.5` when placed back to back, but `0.67` when interleaved (`R R A A R A A R A A`).
+   * Direct test ([`src/run_partition_check.py`](src/run_partition_check.py)): the very same four 100-item runs, **with no walls at all**, give `0.378` separately, `0.383` back to back, and **`0.448`** interleaved — nearly the `4 × 100` value (`0.444`). Same steps; only their order changed.
+   * A plain `403` array is "interleaved" too (many distant regions work at once), but each mark carries four times less surplus A, which pulls `DG` down. The two effects almost exactly cancel — `0.377 ≈ 0.378` is a coincidence.
+
+   ![The 4x100 puzzle solved: the same steps back to back vs. interleaved](assets/fig4_interleaving_en.png)
+
+   **Bottom line:** the `DG` rise on a partitioned array is a property of the log's statistics, not a sign of navigating around obstacles. Details and tables are in Section 5.4 of the [technical report](TECHNICAL_REPORT.md).
 
 ![DG growth on solid walls and the 4x100 vs 100 control check](assets/fig3_dg_paradox_en.png)
 
@@ -109,8 +118,8 @@ For readers who want full tables, code-level audit details, and the philosophica
   * complete summary tables across all **`26,000` runs** (`17` modes × `1,000` at `N = 100` + `9,000` scale-control runs);
   * line-by-line audit of **6 technical discrepancies & bugs** in the authors' repository (`Zhangtaining/cell_research`);
   * philosophical framing (*Ingressing Minds*, "weak structural Platonism" vs. "strong dualist ingress") compared side-by-side with the independent `morpholib` audit;
-  * formal statement of the open `4 × 100` partitioned-array `DG` observation.
-* **[`results/stage6_summary.txt`](results/stage6_summary.txt)** and **[`results/scale_check.txt`](results/scale_check.txt)** — raw summary tables (full JSON files sit alongside them in `results/`).
+  * formal statement of the `4 × 100` partitioned-array `DG` observation and its resolution (interleaving of independent segments' steps).
+* **[`results/stage6_summary.txt`](results/stage6_summary.txt)**, **[`results/scale_check.txt`](results/scale_check.txt)** and **[`results/partition_check.txt`](results/partition_check.txt)** — raw summary tables (full JSON files sit alongside them in `results/`).
 
 ---
 
@@ -129,6 +138,7 @@ For readers who want full tables, code-level audit details, and the philosophica
 │   ├── fig1_two_rulers_en.png (+ fig1_two_rulers.png)
 │   ├── fig2_two_breakages_en.png (+ fig2_two_breakages.png)
 │   ├── fig3_dg_paradox_en.png (+ fig3_dg_paradox.png)
+│   ├── fig4_interleaving_en.png (+ fig4_interleaving.png)
 │   ├── stand_wall.png
 │   ├── stand_dg.png
 │   └── stand_jam.png
@@ -140,6 +150,7 @@ For readers who want full tables, code-level audit details, and the philosophica
 │   ├── bubble_fast.py         # Bit-identical Numba (@njit) twin (~390x faster)
 │   ├── run_experiments.py     # Main batch: 17 modes × 1,000 runs at N=100
 │   ├── run_scale_check.py     # Control check: 100 vs 403 (4×100) vs 403
+│   ├── run_partition_check.py # 4×100 resolved: same steps back to back vs. interleaved
 │   └── make_figures.py        # Regenerates PNG charts into assets/
 │
 ├── web/                       # Offline interactive visual stand (EN | RU)
@@ -158,6 +169,9 @@ Commands from the repository root:
 
 # Re-run the 9,000-trial scale control (4×100 vs. 100, ~6 s)
 .venv/bin/python -m src.run_scale_check
+
+# 4×100 resolved: the same four 100-item runs back to back vs. interleaved (~20 s)
+.venv/bin/python -m src.run_partition_check
 
 # Regenerate the PNG charts in assets/
 .venv/bin/python -m src.make_figures

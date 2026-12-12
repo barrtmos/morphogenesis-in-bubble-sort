@@ -1,7 +1,8 @@
 """Генерация наглядных PNG-графиков (RU + EN) для README, отчёта и публикаций.
 
 Все цифры берутся напрямую из сохранённых результатов серий
-(results/stage6_summary.json, results/scale_check.json) и эталонного
+(results/stage6_summary.json, results/scale_check.json,
+results/partition_check.json) и эталонного
 движка (src/bubble_ref.py).
 
 Запуск из корня проекта:
@@ -540,9 +541,9 @@ def make_fig3_dg_paradox(stage6: dict, scale: dict, lang: str = "ru") -> Path:
     fig.subplots_adjust(wspace=0.28, top=0.80, bottom=0.14)
 
     fig.suptitle(
-        "Why the DG Index Rises on Walls — and the Open Partitioned-Array Puzzle (4 × 100 vs. 100)"
+        "Why the DG Index Rises on Walls — and the Partitioned-Array Puzzle Solved (4 × 100 vs. 100)"
         if en
-        else "Почему растёт коэффициент DG и открытая загадка разрезанного массива (4 × 100 vs 100)",
+        else "Почему растёт коэффициент DG и разгадка разрезанного массива (4 × 100 vs 100)",
         fontsize=13.2,
         fontweight="bold",
         y=0.96,
@@ -710,12 +711,181 @@ def make_fig3_dg_paradox(stage6: dict, scale: dict, lang: str = "ru") -> Path:
     return out_path
 
 
+def make_fig4_interleaving(partition: dict, scale: dict, lang: str = "ru") -> Path:
+    """График 4: разгадка 4x100 — те же шаги подряд и вперемешку (игрушечный пример + опыт)."""
+    en = lang == "en"
+    R, A = ("R", "A") if en else ("О", "Д")
+    PIECE_A_BG, PIECE_B_BG = "#dbeafe", "#ede9fe"
+    PIECE_A_EDGE, PIECE_B_EDGE = BLUE, PURPLE
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.4, 5.6), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig.subplots_adjust(wspace=0.30, top=0.80, bottom=0.14)
+    fig.suptitle(
+        "The 4 × 100 Puzzle Solved: the Same Steps, Only Their Order Changes"
+        if en
+        else "Разгадка 4 × 100: те же шаги, меняется только порядок записи",
+        fontsize=13.2,
+        fontweight="bold",
+        y=0.96,
+    )
+
+    # --- Левая панель: игрушечный пример на двух журналах ---
+    ax1.set_facecolor(BG)
+    ax1.set_xlim(0, 100)
+    ax1.set_ylim(0, 100)
+    ax1.axis("off")
+    ax1.set_title(
+        f"Toy example: {R} = retreat (+1 error), {A} = advance (−1)"
+        if en
+        else f"Пример: {R} — откат (+1 сбой), {A} — движение (−1)",
+        pad=10,
+        fontsize=11.3,
+    )
+
+    log_a = [(R, "a"), (A, "a"), (R, "a"), (A, "a"), (A, "a")]
+    log_b = [(R, "b"), (A, "b"), (A, "b"), (R, "b"), (A, "b")]
+    seq = log_a + log_b
+    mixed = [x for pair in zip(log_a, log_b) for x in pair]
+
+    rows = [
+        ("Segment A" if en else "Отсек A", log_a, "0.50", TEXT),
+        ("Segment B" if en else "Отсек B", log_b, "0.50", TEXT),
+        ("Back to back" if en else "Подряд", seq, "0.50", TEXT),
+        ("Interleaved" if en else "Вперемешку", mixed, "0.67", RED),
+    ]
+    box_w, box_h, gap = 5.6, 9.0, 0.9
+    x0 = 24.0
+    y_positions = [80, 64, 40, 18]
+    for (label, tokens, dg_text, dg_color), y in zip(rows, y_positions):
+        ax1.text(x0 - 2.0, y, label, ha="right", va="center", fontsize=10.2, fontweight="bold", color=TEXT)
+        for k, (mark, src) in enumerate(tokens):
+            bx = x0 + k * (box_w + gap)
+            face = PIECE_A_BG if src == "a" else PIECE_B_BG
+            edge = PIECE_A_EDGE if src == "a" else PIECE_B_EDGE
+            ax1.add_patch(
+                patches.FancyBboxPatch(
+                    (bx, y - box_h / 2),
+                    box_w,
+                    box_h,
+                    boxstyle="round,pad=0.25,rounding_size=0.8",
+                    facecolor=face,
+                    edgecolor=edge,
+                    linewidth=1.3,
+                )
+            )
+            ax1.text(
+                bx + box_w / 2,
+                y,
+                mark,
+                ha="center",
+                va="center",
+                fontsize=11,
+                fontweight="bold",
+                color=RED if mark == R else GREEN,
+            )
+        ax1.text(
+            x0 + 10 * (box_w + gap) + 1.0,
+            y,
+            f"DG = {dg_text}",
+            ha="left",
+            va="center",
+            fontsize=10.2,
+            fontweight="bold",
+            color=dg_color,
+        )
+
+    ax1.plot([4, 98], [52, 52], color=GRID, linewidth=1.2)
+    ax1.text(
+        50,
+        3,
+        (
+            f"Episode score = ({A} − {R}) / {R}; DG = mean over episodes.\n"
+            f"Interleaving splits {R} {A} pairs (score 0), and spare {A}'s stick to other segments' {R}'s."
+        )
+        if en
+        else (
+            f"Оценка эпизода = ({A} − {R}) / {R}; DG — среднее по эпизодам.\n"
+            f"Вперемешку пары «{R} {A}» (оценка 0) рвутся, лишние {A} прилипают к чужим {R}."
+        ),
+        ha="center",
+        va="center",
+        fontsize=8.9,
+        color=MUTED,
+    )
+
+    # --- Правая панель: реальный опыт на 1 000 четвёрок прогонов по 100 ---
+    orders = partition["same_steps_three_orders"]
+    coin = partition["coin_reference"]["cases"]["n100_plain"]["dg_coin_same_share"]
+    v_sep = orders["separate"]["dg_avg"]
+    v_seq = orders["sequential"]["dg_avg"]
+    v_mix = orders["interleaved"]["dg_avg"]
+    v_walls = scale["cases"]["n403_3walls"]["by_burst"]["1"]["dg_avg"]
+
+    labels = (
+        ["Each run\nseparately", "Back\nto back", "Interleaved", "Real\n4 × 100\n(with walls)"]
+        if en
+        else ["Каждый\nпо отдельности", "Подряд", "Вперемешку", "Настоящий\n4 × 100\n(со стенами)"]
+    )
+    values = [v_sep, v_seq, v_mix, v_walls]
+    colors = [BLUE, BLUE, RED, SLATE]
+    x = np.arange(len(values))
+    bars = ax2.bar(x, values, width=0.6, color=colors)
+    for bar in bars:
+        h = bar.get_height()
+        ax2.text(
+            bar.get_x() + bar.get_width() / 2,
+            h - 0.012,
+            f"{h:.3f}",
+            ha="center",
+            va="top",
+            fontsize=9.6,
+            fontweight="bold",
+            color=BG,
+        )
+
+    ax2.axhline(coin, color=AMBER, linestyle="--", linewidth=1.4)
+    ax2.text(
+        -0.42,
+        coin + 0.008,
+        f"memoryless coin with the same retreat share: {coin:.3f}"
+        if en
+        else f"монетка без памяти с той же долей откатов: {coin:.3f}",
+        fontsize=8.6,
+        color=AMBER,
+        fontweight="bold",
+        va="bottom",
+    )
+
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(labels, fontsize=9.0)
+    ax2.set_ylabel("Whole-curve DG index" if en else "Коэффициент DG по общей кривой")
+    ax2.set_ylim(0.0, 0.56)
+    ax2.set_title(
+        "Same four 100-item runs, no walls (1,000 quartets)"
+        if en
+        else "Одни и те же 4 прогона по 100, без стен (1 000 четвёрок)",
+        pad=10,
+        fontsize=11.3,
+    )
+    ax2.grid(axis="y", color=GRID, linewidth=0.8)
+    ax2.set_axisbelow(True)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+
+    suffix = "_en" if en else ""
+    out_path = ASSETS_DIR / f"fig4_interleaving{suffix}.png"
+    fig.savefig(out_path, bbox_inches="tight")
+    plt.close(fig)
+    return out_path
+
+
 def main() -> None:
     _setup_style()
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 
     stage6 = json.loads((RESULTS_DIR / "stage6_summary.json").read_text(encoding="utf-8"))
     scale = json.loads((RESULTS_DIR / "scale_check.json").read_text(encoding="utf-8"))
+    partition = json.loads((RESULTS_DIR / "partition_check.json").read_text(encoding="utf-8"))
     sample_run = run_bubble_experiment(
         n=100,
         seed=42,
@@ -731,6 +901,7 @@ def main() -> None:
         created.append(make_fig1_two_rulers(sample_run, lang=lang))
         created.append(make_fig2_two_breakages(stage6, lang=lang))
         created.append(make_fig3_dg_paradox(stage6, scale, lang=lang))
+        created.append(make_fig4_interleaving(partition, scale, lang=lang))
 
     print("Сгенерированы графики:")
     for p in created:

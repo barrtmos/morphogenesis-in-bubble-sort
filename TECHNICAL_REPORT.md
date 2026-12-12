@@ -7,7 +7,7 @@
 2. *M. Levin (2025/2026).* "Ingressing Minds: Causal, Non-Physical Patterns In-Form Natural, Synthetic, and Hybrid Embodiments" ([PsyArXiv](https://doi.org/10.31234/osf.io/5g2xj_v3), *Philosophies* 2026, 11(5):161, Section 6.3 & Fig. 14).
 3. *J. Dietz / Project Delphi — MorphoEval* ([`fractastical/morpholib`](https://github.com/fractastical/morpholib), fork [`barrtmos/morpholib`](https://github.com/barrtmos/morpholib), module `sorting-morphogenesis/`).
 
-> **For a fast visual overview** (charts, interactive stand screenshots, and plain-English takeaways), see [`README.md`](README.md). This report collects the rigorous, reproducible core of the study: methodology, complete tables across `26,000` runs, a code-level audit of the authors' repository, the philosophical context alongside `morpholib`, and a formal statement of our open observation on whole-array `DG` growth under partitioning.
+> **For a fast visual overview** (charts, interactive stand screenshots, and plain-English takeaways), see [`README.md`](README.md). This report collects the rigorous, reproducible core of the study: methodology, complete tables across `26,000` runs, a code-level audit of the authors' repository, the philosophical context alongside `morpholib`, a formal statement of the whole-array `DG` growth under partitioning, and the mechanism behind it (Section 5.4).
 
 ---
 
@@ -43,7 +43,7 @@ After every swap, four disorder metrics are evaluated simultaneously on the perm
 4. **Fraction of Elements in Their Exact Global Slots:**
    $$P_{\text{own}}(v) = \frac{1}{N} \sum_{i=1}^{N} \mathbf{1}[v_i = i] \cdot 100\%.$$
 
-The **Delayed Gratification (`DG`)** index is computed on $E_0, E_1, \dots, E_T$ after deduplicating consecutive identical values: for every episode consisting of a contiguous rise in error $d_{\text{dip}} > 0$ immediately followed by a contiguous drop $d_{\text{boost}} > d_{\text{dip}}$, the net gain ratio $\frac{d_{\text{boost}} - d_{\text{dip}}}{d_{\text{dip}}}$ is averaged across all episodes in the run (`wandering_index_fixed`). For exact code comparison, `src/metrics.py` also implements the authors' buggy end-of-loop return (`wandering_index_authors_buggy`) and their Spearman plateau counter (`plateau_count_authors_spearman`).
+The **Delayed Gratification (`DG`)** index is computed on $E_0, E_1, \dots, E_T$ after deduplicating consecutive identical values: for every episode consisting of a contiguous rise in error $d_{\text{dip}} > 0$ immediately followed by a contiguous drop $d_{\text{boost}} > 0$, the net gain ratio $\frac{d_{\text{boost}} - d_{\text{dip}}}{d_{\text{dip}}}$ is averaged across all episodes in the run, including unsuccessful ones with $d_{\text{boost}} < d_{\text{dip}}$ (negative contribution) (`wandering_index_fixed`). For exact code comparison, `src/metrics.py` also implements the authors' buggy end-of-loop return (`wandering_index_authors_buggy`) and their Spearman plateau counter (`plateau_count_authors_spearman`).
 
 ---
 
@@ -129,14 +129,14 @@ In 2026, **Project Delphi / MorphoEval** (Joel Dietz, [`fractastical/morpholib`]
 | :--- | :--- | :--- |
 | Elements crossing an `immovable` wall | Proved: **`0` crossings** (incl. Lean 4 theorem) | Independently confirmed: **`0` crossings**, `0.0%` perfect sorts, `6.6% → 1.9%` in true slots |
 | Uphill steps on $I(v)$ | Proved: **`0` uphill steps** ($\Delta I = -1$), `DG` is an $E(v)$ projection (`[2,4,1,3] → [2,1,4,3]`) + Hoel Causal Emergence 2.0 ($\Delta\mathrm{CP}(I) = +0.119$, $\Delta\mathrm{CP}(E) = -0.253$) | Independently confirmed across `17,000` runs: **`0` uphill steps** on $I(v)$ and $S(v)$, `[3,4,1,2] → [3,1,4,2]`, `DG = 0.38` at `f = 0` |
-| `DG` growth with immovable walls (`f = 0..3`) | Replicated: `0.38 → 0.41 → 0.49 → 0.51` (classical `0.08 → 0.23`); **cause of the rise not analyzed** | Replicated (`0.38 → 0.42 → 0.45 → 0.50`; classical `0.08 → 0.22`) + **flat `DG = 0.38` on `movable`** + **`4×100` vs. `100` scale control (Section 5)** |
+| `DG` growth with immovable walls (`f = 0..3`) | Replicated: `0.38 → 0.41 → 0.49 → 0.51` (classical `0.08 → 0.23`); **cause of the rise not analyzed** | Replicated (`0.38 → 0.42 → 0.45 → 0.50`; classical `0.08 → 0.22`) + **flat `DG = 0.38` on `movable`** + **`4×100` vs. `100` scale control and the mechanism of the rise (Section 5)** |
 | Fine-grained Bubble code audit | Focuses on 6 core architectural rules (`[U1]–[U6]`) and Insertion's `FREEZE` reset | Identifies additional Bubble-specific issues: `random.randint` duplicates (`3.2%`), `should_move` early halt (`26.2%` loss at `1` movable), Spearman plateau substitution, missing `/ n` in `DG`, mutual jamming of `2–3` movable cells (`50.4%`, `82.8%`) |
 
 Both independent audits converge on the same core mechanics for Bubble Sort, while our scale-control experiment and Bubble-specific code findings complement `morpholib`.
 
 ---
 
-## 5. Open Empirical Observation: Whole-Array `DG` Rise Under Partitioning (`9,000` Control Runs)
+## 5. Whole-Array `DG` Rise Under Partitioning: Observation (`9,000` Control Runs) and Mechanism (`4,000` Runs)
 
 Even after establishing that individual `DG` dips are local projections of $E(v)$, **one quantitative effect remains non-trivial and worth investigating cleanly**.
 
@@ -163,11 +163,59 @@ To test this directly, we ran a controlled experiment ([`src/run_scale_check.py`
 
 ![DG growth on solid walls and the 4x100 vs 100 control check](assets/fig3_dg_paradox_en.png)
 
-### 5.3. Formal Statement of the Open Question
+### 5.3. The Question as Originally Posed
 
 With `std = 0.017` over `1,000` runs, the `+0.066` jump at `B = 1` exceeds `50` standard errors of the mean and establishes two facts:
 1. Without walls at `B = 1`, `DG` is scale-invariant between `N = 100` (`0.378`) and `N = 403` (`0.377`).
 2. Yet placing `4` completely independent `100`-element segments into a single `N = 403` array separated by `3` immovable walls and computing `DG` on the **summed** trajectory $E_{\text{total}}(t) = \sum_{k=1}^{4} E_k(t) + E_{\text{walls}}(t)$ systematically elevates `DG` above a single `N = 100` array (`0.444` vs. `0.378` at `B = 1`, persisting at `B = 5` and `B = 10`).
 
-**Open Question (targeted for hypothesis testing and correspondence with the authors):**
+**The Question as Originally Posed (answered in Section 5.4):**
 Since the `4` segments never exchange elements, the surplus must arise purely from the **statistics of interleaving** $K$ independent trajectories $E_k(t)$ into one summed trace $E_{\text{total}}(t)$, and/or from boundary flips at the wall interfaces $E_{\text{walls}}(t)$ as edge elements of adjacent segments move. Isolating the exact mathematical contribution of interleaving vs. wall-boundary transitions is queued as the final experimental step before writing to the authors.
+
+### 5.4. Mechanism: Interleaving the Steps of Independent Segments
+
+Script: [`src/run_partition_check.py`](src/run_partition_check.py) → [`results/partition_check.json`](results/partition_check.json), [`results/partition_check.txt`](results/partition_check.txt) (`4,000` runs in the main experiment plus the same `3,000` `B = 1` runs as in `scale_check` for the reference table; `max_steps` hits: `0`).
+
+**Notation.** Every valid swap changes the adjacent error by $\Delta E \in \{-1, 0, +1\}$: the drop inside the swapped pair disappears, and at most one new drop can appear on each side of the pair. A step with $\Delta E = +1$ is a **retreat (R)**; a step with $\Delta E = -1$ is an **advance (A)**. After zero steps are removed, `DG` averages $(D - U)/U$ over **all** episodes "a run of $U$ retreats followed by a run of $D$ advances", including failed episodes with $D < U$ (`wandering_index_fixed`).
+
+**Experiment 1: the same steps in three orders.** We take `1,000` quartets of independent cell-view Bubble Sort runs at `N = 100` **without walls** (`B = 1`). The four step series are combined into one curve in three ways. *Separately* takes the mean of the four individual `DG` values. *Back to back* puts the whole first series, then the second, and so on. *Interleaved* is a uniformly random merge that keeps the order of steps within each series. That last one is how segment steps enter the shared `4 × 100` curve, where each move goes to a random cell out of all `403`.
+
+| How the steps are recorded (`1,000` quartets) | `DG` (mean) | `std` | SEM |
+| :--- | :---: | :---: | :---: |
+| Each run separately | `0.378` | `0.015` | `0.0005` |
+| Back to back | `0.383` | `0.015` | `0.0005` |
+| **Interleaved (as in `4 × 100`)** | **`0.448`** | `0.018` | `0.0006` |
+
+The set of steps is identical in all three rows; only their order changes, and interleaving alone raises `DG` by `+0.070` (over `100` standard errors). Placing the runs back to back barely matters. Its `+0.005` comes from three junctions and from averaging episodes as one pool rather than per run.
+
+Walls are not needed for the effect: `0.448` without them vs. `0.444` with them (`4 × 100` in `scale_check`). This rules out the second candidate from 5.3: the $E_{\text{walls}}(t)$ contribution is at most a few thousandths, and it is more likely negative than positive. Each of the `6` element–wall pairs can flip from ordered to disordered at most once, because the value left of a wall only increases and the value right of a wall only decreases.
+
+![The 4x100 puzzle solved: the same steps back to back vs. interleaved](assets/fig4_interleaving_en.png)
+
+**Experiment 2: retreat share and a "memoryless coin".** Take a memoryless series in which a retreat occurs with probability $p$ and an advance with probability $q = 1 - p$. The run lengths $U$ and $D$ are then independent geometric variables, so
+
+$$\mathrm{DG}_{\text{coin}}(p) = \mathbb{E}[D]\,\mathbb{E}[1/U] - 1 = \frac{q \ln(1/q)}{p^2} - 1, \qquad \mathrm{DG}_{\text{coin}}(1/2) = 2\ln 2 - 1 \approx 0.386.$$
+
+`DG` is already positive for a fair coin, because an episode score is bounded below by $-1$ but unbounded above. The table compares real runs with a coin that has the same retreat share $p$ (same seeds as `scale_check` at `B = 1`):
+
+| Configuration | Real `DG` | Retreat share $p$ | Coin `DG` at the same $p$ | Gap (coin − real) |
+| :--- | :---: | :---: | :---: | :---: |
+| Plain array `N = 100` | `0.378` | `0.4809` | `0.472` | `0.094` |
+| `4 × 100` (403 with 3 walls) | `0.444` | `0.4813` | `0.470` | `0.026` |
+| Plain array `N = 403` | `0.377` | `0.4952` | `0.407` | `0.030` |
+
+**Why interleaving raises `DG`.** Within a single array, steps are anti-correlated: when the adjacent error jumps above its slowly declining "typical" level, the following steps are more likely to bring it back. As a result, `R A` episodes scoring `0` are more common than for a coin, and the real `DG` (`0.378`) sits well below the coin with the same retreat share (`0.472`).
+
+In `4 × 100` the retreat share is the same (`0.481`), but the steps of the four segments alternate in the shared curve. Steps from other segments dilute each segment's anti-correlation, so `DG` approaches the coin value: the gap shrinks from `0.094` to `0.026`, roughly by a factor of `K = 4`.
+
+A toy example: the logs `R A R A A` and `R A A R A` give `DG = 0.5` separately and back to back, but `0.67` interleaved (`R R A A R A A R A A`).
+
+**Why the plain `N = 403` array did not rise.** Its steps are interleaved too: many distant regions work at once, and its gap to the coin (`0.030`) is about the same as for `4 × 100`. But its ceiling is lower. It makes `~16×` as many $\pm 1$ steps as a 100-array (`20,732` vs. `1,299` per run), yet its net drop in $E$ is only `~4×` larger (`~201` vs. `~50`). Each step therefore carries four times less net descent, the retreat share is closer to `0.5` (`0.495`), and a coin with that share gives only `0.407`.
+
+The rise from interleaving and the lower ceiling almost exactly cancel, hence `0.377 ≈ 0.378`. Fact 1 in Section 5.3 ("scale-invariant") is thus a coincidental balance of two effects at the chosen lengths, not true scale invariance.
+
+**Conclusion.** The `DG` rise on an array split into independent segments is a statistical property of the summed curve: interleaving the segments' steps destroys the retreat → advance anti-correlation within each of them. There is nothing to navigate around, and walls are not even required. On `movable` cells the array remains one connected process, no independent segments appear, and `DG` does not rise (`0.38 → 0.37 → 0.38 → 0.38`).
+
+Limitations:
+* In the main series (`N = 100`, segments of `~25` items on average), segment length acts on top of this mechanism. Their relative contributions were not measured here, so the `4 × 100` experiment refutes "short segments" only as the **sole** cause.
+* Classical Bubble Sort makes an ordered left-to-right sweep rather than interleaved moves, so its rise on walls (`0.08 → 0.22`) is not explained by this mechanism. Like the rest, though, it appears exactly where there is no obstacle to navigate around.

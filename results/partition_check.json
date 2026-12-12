@@ -1,0 +1,74 @@
+{
+  "num_quartets": 1000,
+  "piece_n": 100,
+  "pieces": 4,
+  "burst": 1,
+  "num_runs_reference": 1000,
+  "elapsed_sec": 16.67,
+  "hit_max_steps_main": 0,
+  "same_steps_three_orders": {
+    "separate": {
+      "label": "каждый прогон по отдельности",
+      "dg_avg": 0.3782,
+      "dg_std": 0.0152,
+      "dg_sem": 0.0005
+    },
+    "sequential": {
+      "label": "склеены подряд",
+      "dg_avg": 0.3827,
+      "dg_std": 0.0152,
+      "dg_sem": 0.0005
+    },
+    "interleaved": {
+      "label": "вперемешку (как в 4×100)",
+      "dg_avg": 0.448,
+      "dg_std": 0.0179,
+      "dg_sem": 0.0006
+    }
+  },
+  "coin_reference": {
+    "fair_coin_dg": 0.3863,
+    "cases": {
+      "n100_plain": {
+        "label": "Обычный массив из 100",
+        "n": 100,
+        "walls": [],
+        "dg_real": 0.3776,
+        "share_up": 0.4809,
+        "ups_per_run": 624.6,
+        "downs_per_run": 674.3,
+        "dg_coin_same_share": 0.4718,
+        "gap_coin_minus_real": 0.0942,
+        "hit_max_steps": 0
+      },
+      "n403_3walls": {
+        "label": "4×100 (403 с 3 стенами)",
+        "n": 403,
+        "walls": [
+          100,
+          201,
+          302
+        ],
+        "dg_real": 0.4437,
+        "share_up": 0.4813,
+        "ups_per_run": 2505.0,
+        "downs_per_run": 2700.2,
+        "dg_coin_same_share": 0.4701,
+        "gap_coin_minus_real": 0.0264,
+        "hit_max_steps": 0
+      },
+      "n403_plain": {
+        "label": "Обычный массив из 403",
+        "n": 403,
+        "walls": [],
+        "dg_real": 0.3769,
+        "share_up": 0.4952,
+        "ups_per_run": 10265.4,
+        "downs_per_run": 10466.2,
+        "dg_coin_same_share": 0.4074,
+        "gap_coin_minus_real": 0.0305,
+        "hit_max_steps": 0
+      }
+    }
+  }
+}
