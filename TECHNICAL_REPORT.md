@@ -170,7 +170,7 @@ With `std = 0.017` over `1,000` runs, the `+0.066` jump at `B = 1` exceeds `50` 
 2. Yet placing `4` completely independent `100`-element segments into a single `N = 403` array separated by `3` immovable walls and computing `DG` on the **summed** trajectory $E_{\text{total}}(t) = \sum_{k=1}^{4} E_k(t) + E_{\text{walls}}(t)$ systematically elevates `DG` above a single `N = 100` array (`0.444` vs. `0.378` at `B = 1`, persisting at `B = 5` and `B = 10`).
 
 **The Question as Originally Posed (answered in Section 5.4):**
-Since the `4` segments never exchange elements, the surplus must arise purely from the **statistics of interleaving** $K$ independent trajectories $E_k(t)$ into one summed trace $E_{\text{total}}(t)$, and/or from boundary flips at the wall interfaces $E_{\text{walls}}(t)$ as edge elements of adjacent segments move. Isolating the exact mathematical contribution of interleaving vs. wall-boundary transitions is queued as the final experimental step before writing to the authors.
+Since the `4` segments never exchange elements, the surplus must arise purely from the **statistics of interleaving** $K$ independent trajectories $E_k(t)$ into one summed trace $E_{\text{total}}(t)$, and/or from boundary flips at the wall interfaces $E_{\text{walls}}(t)$ as edge elements of adjacent segments move. Section 5.4 separates the two: interleaving alone reproduces the effect with no walls at all.
 
 ### 5.4. Mechanism: Interleaving the Steps of Independent Segments
 
