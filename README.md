@@ -2,6 +2,8 @@
 
 # Michael Levin's Smart Bubble Sort: A Visual Replication
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25523742.svg)](https://doi.org/10.5281/zenodo.25523742)
+
 An independent, deterministic, and visual check of *Taining Zhang, Adam Goldstein, Michael Levin — "Classical Sorting Algorithms as a Model of Morphogenesis"* ([arXiv:2401.05375](https://arxiv.org/abs/2401.05375), *Adaptive Behavior* 2025), focused on **Bubble Sort**.
 
 > **The idea in 20 seconds:** picture a line of 100 children trying to stand in height order. In standard Bubble Sort, a central "teacher" (an outer loop running left to right) swaps adjacent pairs. The authors removed the teacher: each element acts on its own — randomly looking at its left or right neighbor and swapping if they are out of order ("cell-view Bubble Sort"). Then 1–3 elements are "broken" (frozen), and the paper examines how the array continues sorting around obstacles and exhibits patterns resembling "delayed gratification" (a temporary dip in order followed by a larger rebound).
