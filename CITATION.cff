@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Michael Levin's Smart Bubble Sort: A Visual Replication"
+abstract: "An independent, deterministic replication and code audit of the Bubble Sort part of Zhang, Goldstein and Levin's sorting paper, with scale and interleaving controls for the Delayed Gratification index."
+authors:
+  - name: barrtmos
+    website: "https://github.com/barrtmos"
+version: 1.0.0
+date-released: 2026-12-22
+license: MIT
+repository-code: "https://github.com/barrtmos/morphogenesis-in-bubble-sort"
+keywords:
+  - replication
+  - sorting algorithms
+  - morphogenesis
+  - delayed gratification
+references:
+  - type: article
+    title: "Classical Sorting Algorithms as a Model of Morphogenesis: self-sorting arrays reveal unexpected competencies in a minimal model of basal intelligence"
+    authors:
+      - family-names: Zhang
+        given-names: Taining
+      - family-names: Goldstein
+        given-names: Adam
+      - family-names: Levin
+        given-names: Michael
+    url: "https://arxiv.org/abs/2401.05375"
